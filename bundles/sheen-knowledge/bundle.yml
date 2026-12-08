@@ -1,0 +1,20 @@
+schema_version: "1.0"
+
+bundle:
+  id: sheen-knowledge
+  name: Sheen Knowledge
+  version: 1.0.0
+  role: developer
+  description: Reusable engineering workflows and custom workflow steps.
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+
+tags:
+  - engineering
+  - development
+  - automation
+  - quality
+  - security
