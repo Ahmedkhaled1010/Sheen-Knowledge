@@ -1,0 +1,3 @@
+backend:
+  adapter: laya
+  mode: inprocess
