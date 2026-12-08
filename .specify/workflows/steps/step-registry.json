@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "steps": {
+    "decision": {
+      "name": "Decision",
+      "version": "0.9.0",
+      "description": "Typed probabilistic decisions using System One models.",
+      "author": "spec-kit-decision-step contributors",
+      "type_key": "decision",
+      "source": "url",
+      "installed_at": "2026-12-08T20:50:23.054224+00:00",
+      "updated_at": "2026-12-08T20:50:23.054232+00:00"
+    }
+  }
+}
