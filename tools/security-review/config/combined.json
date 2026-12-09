@@ -1,0 +1,61 @@
+{
+  "product": {
+    "name": "security-review-combined",
+    "version": "1.0.0-rc1",
+    "status": "release candidate 1; for demonstration and pilot evaluation; not production ready"
+  },
+  "engine": {
+    "dir": "vendor/cve-engine",
+    "config": "config/engine.combined.json",
+    "manifest": "vendor/MANIFEST.cve-engine.sha256",
+    "supported_ecosystems": ["nuget", "npm"],
+    "timeout_s": 900
+  },
+  "agent": {
+    "definition": ".claude/agents/security-review-agent.md",
+    "manifest": "vendor/MANIFEST.agent.sha256"
+  },
+  "output": {
+    "marker_file": ".security-review-output"
+  },
+  "freshness": {
+    "warn_days": 14,
+    "stale_days": 30
+  },
+  "snapshot": {
+    "require_signed": true,
+    "store_config": "config/snapshot-store.json",
+    "store_config_env": "SR_STORE_CONFIG"
+  },
+  "test_path_markers": ["spec", "specs", "e2e", "fixtures", "__tests__", "samples"],
+  "required_source_areas": [
+    "authentication",
+    "authorization",
+    "input_validation",
+    "injection",
+    "xss",
+    "csrf",
+    "secrets",
+    "cryptography",
+    "file_handling",
+    "session_cookies",
+    "error_handling_logging",
+    "configuration_deployment"
+  ],
+  "priority": {
+    "source": {"CRITICAL": "P0", "HIGH": "P0", "MEDIUM": "P1", "LOW": "P2", "INFORMATIONAL": "P3"},
+    "dependency_production": {"CRITICAL": "P0", "HIGH": "P1", "MEDIUM": "P2", "LOW": "P3", "UNKNOWN": "P2"},
+    "dependency_test": {"CRITICAL": "P1", "HIGH": "P2", "MEDIUM": "P3", "LOW": "P3", "UNKNOWN": "P3"},
+    "assessment_gap": {"production": "P1", "test": "P2", "default": "P1"},
+    "uncovered_component": "P2"
+  },
+  "link_min_name_length": 8,
+  "disclosures": [
+    "This product is release candidate 1.0.0-rc1, intended for demonstration and pilot evaluation. It is not production ready and no production rollout has been performed.",
+    "Engine provenance is NOT verified: the vendored CVE engine is a copy of eval/engine-fixed/src (version string 0.3.0-rc1, the same string as the Release Candidate) with two intentional local fixes (blockers R2 and R3, see docs/MILESTONE-2-R2-R3.md), so it is no longer byte-identical to that source. It was not diffed against the Release Candidate and its lineage claims were not independently confirmed.",
+    "The CVE engine's own test suites are not re-run by this product, and have not been re-run as part of building it.",
+    "The CVE database is read from a signed, versioned snapshot store (snapdist, vendored). Scans use only signature-verified snapshots; with no store configured no dependency result is produced. Hub update, scheduling and distribution are provided by the vendored snapdist tooling but have only been validated in lab conditions with test keys: real key custody, OS scheduler registration and multi-machine distribution are NOT validated.",
+    "Dependency results are version-range matches against the snapshot. Reachability and exploitability are not assessed.",
+    "Source-code review is static and performed by an AI agent; findings are not dynamically tested unless stated."
+  ]
+}

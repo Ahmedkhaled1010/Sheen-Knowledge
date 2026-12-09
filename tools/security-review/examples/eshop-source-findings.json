@@ -1,0 +1,416 @@
+{
+ "schema": "sr.source/1",
+ "reviewer": {
+  "name": "security-review-agent",
+  "model": "sonnet (declared in the agent definition)",
+  "note": "example built from the validated Source-Audit-eShopOnWeb report; not a fresh agent run"
+ },
+ "scope": {
+  "mode": "full",
+  "paths_reviewed": [
+   "src/",
+   "infra/",
+   "docker-compose*.yml",
+   ".github/"
+  ],
+  "excluded": [
+   "**/obj/**",
+   "EF migrations",
+   "tests/**",
+   "wwwroot/lib"
+  ],
+  "limitations": [
+   "static analysis only",
+   "BlazorAdmin .razor pages grepped for sinks, not read in full"
+  ]
+ },
+ "coverage": [
+  {
+   "area": "authentication",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "authorization",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "input_validation",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "injection",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "xss",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "csrf",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "cryptography",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "session_cookies",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "error_handling_logging",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "configuration_deployment",
+   "status": "Reviewed",
+   "reason": ""
+  },
+  {
+   "area": "secrets",
+   "status": "Partially reviewed",
+   "reason": "no git history in this copy, so committed secrets from the past were not scanned"
+  },
+  {
+   "area": "file_handling",
+   "status": "Not applicable",
+   "reason": "no file APIs found; image upload is disabled in code"
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-01",
+   "title": "Hard-coded JWT signing key allows forged admin tokens (PublicApi)",
+   "severity": "HIGH",
+   "confidence": "CONFIRMED",
+   "category": "authentication",
+   "cwe": [
+    "CWE-798",
+    "CWE-347"
+   ],
+   "evidence": [
+    {
+     "file": "src/ApplicationCore/Constants/AuthorizationConstants.cs",
+     "line": 11,
+     "excerpt": "public const string JWT_SECRET_KEY = \"****\";"
+    },
+    {
+     "file": "src/PublicApi/Program.cs",
+     "line": 54,
+     "excerpt": "var key = Encoding.ASCII.GetBytes(AuthorizationConstants.JWT_SECRET_KEY);"
+    },
+    {
+     "file": "src/PublicApi/Program.cs",
+     "line": 66,
+     "excerpt": "IssuerSigningKey = new SymmetricSecurityKey(key),"
+    },
+    {
+     "file": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+     "line": 26,
+     "excerpt": "var key = Encoding.ASCII.GetBytes(AuthorizationConstants.JWT_SECRET_KEY);"
+    },
+    {
+     "file": "src/PublicApi/CatalogItemEndpoints/CreateCatalogItemEndpoint.cs",
+     "line": 30,
+     "excerpt": "AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme"
+    }
+   ],
+   "description": "The HS256 signing and validation key is a compile-time constant shared by token issuance and validation. A token with the Administrators role can be signed by anyone who knows the key; validation checks only the signature and lifetime.",
+   "impact": "Unauthorized create, update and delete of catalog data through the PublicApi write endpoints. No confidentiality impact; the Web app uses cookie authentication.",
+   "recommendation": "Load a random key of at least 256 bits from configuration or a secret store, remove the constant, fail start-up if the key is missing or equals the old value, and rotate any deployed key.",
+   "verification_needed": [
+    "Confirm acceptance of a forged token and the claim-type mapping on a non-production instance (needs approval)"
+   ],
+   "related_packages": [
+    "System.IdentityModel.Tokens.Jwt",
+    "Microsoft.IdentityModel.JsonWebTokens"
+   ],
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:L"
+  },
+  {
+   "id": "F-02",
+   "title": "Seeded admin and demo accounts with a hard-coded password in every environment",
+   "severity": "HIGH",
+   "confidence": "CONFIRMED",
+   "category": "authentication",
+   "cwe": [
+    "CWE-798",
+    "CWE-1392"
+   ],
+   "evidence": [
+    {
+     "file": "src/ApplicationCore/Constants/AuthorizationConstants.cs",
+     "line": 8,
+     "excerpt": "public const string DEFAULT_PASSWORD = \"****\";"
+    },
+    {
+     "file": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+     "line": 20,
+     "end_line": 30,
+     "excerpt": "var defaultUser = new ApplicationUser"
+    },
+    {
+     "file": "src/Web/Program.cs",
+     "line": 133,
+     "excerpt": "await AppIdentityDbContextSeed.SeedAsync(identityContext, userManager, roleManager);"
+    },
+    {
+     "file": "src/PublicApi/Program.cs",
+     "line": 142,
+     "excerpt": "await AppIdentityDbContextSeed.SeedAsync(identityContext, userManager, roleManager);"
+    }
+   ],
+   "description": "Both applications run the identity seed unconditionally; it creates admin@microsoft.com (Administrators) and demouser@microsoft.com with a repository-known password.",
+   "impact": "On a database without those users an admin with a known password is created at start-up; existing users keep their passwords.",
+   "recommendation": "Seed demo users only in Development and Testing; bootstrap a production admin from a deploy-time secret with forced change; remove the constant.",
+   "verification_needed": [
+    "Check whether any deployed identity database holds a repository-known password (needs owner access)"
+   ]
+  },
+  {
+   "id": "F-03",
+   "title": "Order details not scoped to the current user (IDOR)",
+   "severity": "MEDIUM",
+   "confidence": "CONFIRMED",
+   "category": "authorization",
+   "cwe": [
+    "CWE-639",
+    "CWE-862"
+   ],
+   "evidence": [
+    {
+     "file": "src/Web/Controllers/OrderController.cs",
+     "line": 35,
+     "excerpt": "var viewModel = await _mediator.Send(new GetOrderDetails(User.Identity.Name, orderId));"
+    },
+    {
+     "file": "src/Web/Features/OrderDetails/GetOrderDetailsHandler.cs",
+     "line": 21,
+     "excerpt": "var spec = new OrderWithItemsByIdSpec(request.OrderId);"
+    },
+    {
+     "file": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs",
+     "line": 11,
+     "excerpt": ".Where(order => order.Id == orderId)"
+    }
+   ],
+   "description": "The handler never uses the requesting user name and the specification has no buyer filter, unlike the order-list specifications.",
+   "impact": "Any signed-in user can read any order by integer ID. As shipped the checkout address is a constant, so exposure is order contents and totals; High if real addresses are collected.",
+   "recommendation": "Filter by buyer in the specification and handler and return the same response for missing and foreign orders; add a cross-user test.",
+   "verification_needed": [
+    "Cross-user request on a non-production instance (needs approval)"
+   ]
+  },
+  {
+   "id": "F-04",
+   "title": "Hard-coded SQL sa credentials in compose and Docker settings",
+   "severity": "MEDIUM",
+   "confidence": "CONFIRMED",
+   "category": "secrets",
+   "cwe": [
+    "CWE-798",
+    "CWE-259"
+   ],
+   "evidence": [
+    {
+     "file": "docker-compose.yml",
+     "line": 23,
+     "excerpt": "- SA_PASSWORD=****"
+    },
+    {
+     "file": "docker-compose.yml",
+     "line": 20,
+     "end_line": 21
+    },
+    {
+     "file": "src/Web/appsettings.Docker.json",
+     "line": 3,
+     "excerpt": "User Id=sa;Password=****;"
+    },
+    {
+     "file": "src/PublicApi/appsettings.Docker.json",
+     "line": 3,
+     "excerpt": "User Id=sa;Password=****;"
+    }
+   ],
+   "description": "The sa password is committed in three files and port 1433 is published on all host interfaces; applications connect as sa.",
+   "impact": "Usable against any reachable host running the compose stack. Not used by the Azure deployment path.",
+   "recommendation": "Inject the password from an untracked env file or secrets, bind the port to localhost, use a low-privilege application login, rotate if used on a shared host.",
+   "related_packages": [
+    "Microsoft.Data.SqlClient"
+   ]
+  },
+  {
+   "id": "F-05",
+   "title": "Weak JWT validation and 7-day token lifetime",
+   "severity": "LOW",
+   "confidence": "CONFIRMED",
+   "category": "authentication",
+   "cwe": [
+    "CWE-345",
+    "CWE-613"
+   ],
+   "evidence": [
+    {
+     "file": "src/PublicApi/Program.cs",
+     "line": 67,
+     "excerpt": "ValidateIssuer = false,"
+    },
+    {
+     "file": "src/PublicApi/Program.cs",
+     "line": 68,
+     "excerpt": "ValidateAudience = false"
+    },
+    {
+     "file": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+     "line": 40,
+     "excerpt": "Expires = DateTime.UtcNow.AddDays(7),"
+    }
+   ],
+   "description": "Issuer and audience are not validated, tokens live seven days, roles are baked in at issue time and there is no revocation.",
+   "impact": "A stolen token stays valid for up to 7 days with stale roles.",
+   "recommendation": "Validate issuer and audience, shorten the lifetime with refresh, add a revocation or version check."
+  },
+  {
+   "id": "F-06",
+   "title": "Identity cookie builder replaced (HttpOnly and framework defaults lost)",
+   "severity": "LOW",
+   "confidence": "CONFIRMED",
+   "category": "session_cookies",
+   "cwe": [
+    "CWE-1004"
+   ],
+   "evidence": [
+    {
+     "file": "src/Web/Configuration/ConfigureCookieSettings.cs",
+     "line": 25,
+     "excerpt": "options.Cookie.HttpOnly = true;"
+    },
+    {
+     "file": "src/Web/Configuration/ConfigureCookieSettings.cs",
+     "line": 29,
+     "end_line": 33,
+     "excerpt": "options.Cookie = new CookieBuilder"
+    }
+   ],
+   "description": "Assigning a new CookieBuilder discards the earlier HttpOnly setting and the framework defaults for the Identity cookie. SameSite is raised to Strict by the cookie policy.",
+   "impact": "The authentication cookie is probably readable by script; no XSS sink was found, so exploitation is theoretical.",
+   "recommendation": "Modify the existing builder instead of replacing it and set HttpOnly, Secure and SameSite explicitly.",
+   "verification_needed": [
+    "Capture the Set-Cookie header on a non-production instance (framework default not run)"
+   ]
+  },
+  {
+   "id": "F-07",
+   "title": "Basket cookie lacks HttpOnly and Secure",
+   "severity": "LOW",
+   "confidence": "CONFIRMED",
+   "category": "session_cookies",
+   "cwe": [
+    "CWE-1004",
+    "CWE-614"
+   ],
+   "evidence": [
+    {
+     "file": "src/Web/Pages/Basket/Index.cshtml.cs",
+     "line": 94,
+     "excerpt": "var cookieOptions = new CookieOptions { IsEssential = true };"
+    }
+   ],
+   "description": "The anonymous basket cookie holds a GUID with a 10-year expiry and no HttpOnly or Secure flag.",
+   "impact": "Anonymous basket contents only.",
+   "recommendation": "Set HttpOnly, Secure and SameSite and shorten the expiry."
+  },
+  {
+   "id": "F-08",
+   "title": "Raw exception messages returned by PublicApi and Swagger enabled in all environments",
+   "severity": "LOW",
+   "confidence": "CONFIRMED",
+   "category": "error_handling_logging",
+   "cwe": [
+    "CWE-209"
+   ],
+   "evidence": [
+    {
+     "file": "src/PublicApi/Middleware/ExceptionMiddleware.cs",
+     "line": 50,
+     "excerpt": "Message = exception.Message"
+    },
+    {
+     "file": "src/PublicApi/Program.cs",
+     "line": 166,
+     "excerpt": "app.UseSwagger();"
+    }
+   ],
+   "description": "Any unhandled exception returns its message with HTTP 500; an anonymous trigger exists through unvalidated paging values.",
+   "impact": "Provider or database error text is returned to callers; exact content needs runtime evidence.",
+   "recommendation": "Return a generic message with a correlation id and gate Swagger to Development.",
+   "verification_needed": [
+    "Record the response to invalid paging input on a non-production instance (needs approval)"
+   ]
+  },
+  {
+   "id": "F-09",
+   "title": "Unbounded paging on an anonymous endpoint",
+   "severity": "LOW",
+   "confidence": "CONFIRMED",
+   "category": "input_validation",
+   "cwe": [
+    "CWE-770"
+   ],
+   "evidence": [
+    {
+     "file": "src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs",
+     "line": 42,
+     "excerpt": "await Task.Delay(1000);"
+    },
+    {
+     "file": "src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs",
+     "line": 49,
+     "excerpt": "skip: request.PageIndex * request.PageSize,"
+    }
+   ],
+   "description": "No upper bound or validation on pageSize and pageIndex; unchecked integer multiplication; no rate limiting.",
+   "impact": "Availability only.",
+   "recommendation": "Validate and bound the inputs, use checked arithmetic and add rate limiting."
+  },
+  {
+   "id": "F-10",
+   "title": "Logout throws for unauthenticated requests",
+   "severity": "INFORMATIONAL",
+   "confidence": "CONFIRMED",
+   "category": "error_handling_logging",
+   "cwe": [
+    "CWE-248"
+   ],
+   "evidence": [
+    {
+     "file": "src/Web/Controllers/UserController.cs",
+     "line": 43,
+     "end_line": 44
+    },
+    {
+     "file": "src/Web/Controllers/UserController.cs",
+     "line": 49,
+     "excerpt": "var userId = _signInManager.Context.User.Claims.First(c => c.Type == ClaimTypes.Name);"
+    },
+    {
+     "file": "src/Web/Areas/Identity/Pages/Account/Logout.cshtml.cs",
+     "line": 35
+    }
+   ],
+   "description": "[Authorize] together with [AllowAnonymous] lets anonymous requests through; First() on an empty claim set throws.",
+   "impact": "HTTP 500 and log noise; no state change and no disclosure.",
+   "recommendation": "Use FirstOrDefault and remove the contradictory attributes."
+  }
+ ]
+}
