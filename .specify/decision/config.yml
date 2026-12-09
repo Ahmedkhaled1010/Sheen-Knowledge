@@ -1,3 +1,5 @@
 backend:
   adapter: laya
-  mode: inprocess
+  mode: http
+  endpoint: http://127.0.0.1:8000
+  timeout: 120
