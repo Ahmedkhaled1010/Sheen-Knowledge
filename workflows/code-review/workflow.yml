@@ -1,0 +1,16 @@
+schema_version: "1.0"
+workflow:
+  id: code-review
+  name: Code Review (OCR delegation)
+  version: "1.0.0"
+
+inputs:
+  base:
+    type: string
+    default: master
+
+steps:
+  - id: review
+    type: code-review        # custom step: steps/code-review
+    base: "{{ inputs.base }}"
+    timeout: 1800

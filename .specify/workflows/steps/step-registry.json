@@ -10,6 +10,16 @@
       "source": "url",
       "installed_at": "2026-12-08T20:50:23.054224+00:00",
       "updated_at": "2026-12-08T20:50:23.054232+00:00"
+    },
+    "code-review": {
+      "name": "Code Review (OCR delegation)",
+      "version": "0.1.0",
+      "description": "Report-only AI code review using Alibaba Open Code Review in delegation mode inside Claude Code.",
+      "author": "Sheen",
+      "type_key": "code-review",
+      "source": "local",
+      "installed_at": "2026-12-09T15:22:10.035960+00:00",
+      "updated_at": "2026-12-09T15:23:04.528727+00:00"
     }
   }
 }

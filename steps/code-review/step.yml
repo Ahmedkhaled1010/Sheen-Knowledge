@@ -1,0 +1,6 @@
+step:
+  type_key: code-review
+  name: Code Review (OCR delegation)
+  version: 0.1.0
+  author: Sheen
+  description: Report-only AI code review using Alibaba Open Code Review in delegation mode inside Claude Code.
