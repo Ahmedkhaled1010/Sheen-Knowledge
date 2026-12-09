@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ocr delegate preview:*)",
+      "Bash(ocr delegate rule:*)",
+      "Bash(git --no-pager diff:*)",
+      "Bash(git --no-pager show:*)",
+      "Bash(git --no-pager log:*)",
+      "Bash(git --no-pager blame:*)"
+    ]
+  }
+}
