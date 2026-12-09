@@ -2,3 +2,7 @@
 *.log
 .DS_Store
 Thumbs.db
+
+# Decision step: machine-local overrides and workflow run output
+.specify/decision/local.yml
+.specify/workflows/runs/
