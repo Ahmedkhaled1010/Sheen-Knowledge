@@ -1,0 +1,6 @@
+step:
+  type_key: incident-lint
+  name: Incident Lint
+  version: 0.1.0
+  author: Sheen
+  description: "Checks a post-incident report for required sections, quantified impact, blame language, a single-cause conclusion and action items. Heuristics on structure and wording only."

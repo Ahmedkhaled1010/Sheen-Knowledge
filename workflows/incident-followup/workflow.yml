@@ -1,0 +1,24 @@
+schema_version: "1.0"
+workflow:
+  id: incident-followup
+  name: Incident follow-up
+  version: "0.1.0"
+
+inputs:
+  report:
+    type: string
+    default: "docs/incidents/report.md"
+    prompt: "Path to the post-incident report whose action items you are following up"
+  today:
+    type: string
+    default: ""
+    prompt: "Optional date YYYY-MM-DD (empty = today, UTC)"
+
+steps:
+  # Run this on a schedule or at each team meeting. It fails if an open action is overdue or has no owner.
+  - id: actions
+    type: retro-actions          # steps/retro-actions
+    file: "{{ inputs.report }}"
+    today: "{{ inputs.today }}"
+    fail_on_overdue: true
+    fail_on_unowned: true

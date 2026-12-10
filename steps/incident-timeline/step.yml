@@ -1,0 +1,6 @@
+step:
+  type_key: incident-timeline
+  name: Incident Timeline
+  version: 0.1.0
+  author: Sheen
+  description: "Reads an incident timeline from a report, checks its order and time zones, and computes time to detect, acknowledge, mitigate and resolve. Never guesses a time zone."

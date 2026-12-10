@@ -1,0 +1,45 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-incident
+  name: Sheen Incident
+  version: 0.1.0
+  role: incident
+  description: "Incident review: blameless post-incident report checks, timeline metrics, secret and personal-data scans, action follow-up and a human acceptance step."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  tools:
+    - python
+    - git
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+provides:
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+  workflows:
+    - id: incident-review
+      version: 0.1.0
+    - id: incident-followup
+      version: 0.1.0
+  steps:
+    - id: incident-timeline
+      version: 0.1.0
+    - id: incident-lint
+      version: 0.1.0
+    # Used by the workflows (from sheen-analyst and sheen-scrum-master). Install those steps as well.
+    - id: pii-scan
+      version: 0.1.0
+    - id: retro-actions
+      version: 0.1.0
+
+tags:
+  - incident
+  - postmortem
+  - quality
