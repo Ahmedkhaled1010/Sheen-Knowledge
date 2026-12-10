@@ -19,6 +19,12 @@ It is safe to re-run; finished parts are skipped. It will:
 5. Install **Laya**, the local server the `decision` step needs, into `%USERPROFILE%\laya` (outside the repo; about 1-1.5 GB now plus about 0.8 GB of models on first start). Skip with `-SkipLaya`; change the folder with `-LayaHome`.
 6. Install the `security-review` step and run a final preflight.
 
+**Laya requirements** (only needed for the `decision` step):
+- About 3 GB free disk on the install drive (use `-LayaHome E:\laya` if C: is short on space).
+- About 8 GB of free RAM plus virtual memory when it starts. Close heavy apps first.
+- If it fails with "paging file is too small" (error 1455), free space on C: or raise the Windows paging file.
+- Internet for about 1.5 GB of install files and about 0.8 GB of model on first start.
+
 **Before using the `decision` step**, start Laya in its own PowerShell window and keep it open:
 
 ```powershell

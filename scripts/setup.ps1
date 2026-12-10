@@ -59,6 +59,24 @@ function Write-Warn2($m){ Write-Host "[warn] $m" -ForegroundColor Yellow }
 function Write-Bad($m)  { Write-Host "[MISS] $m" -ForegroundColor Red; $script:problems.Add($m) }
 function Test-Cmd($n)   { [bool](Get-Command $n -ErrorAction SilentlyContinue) }
 
+# Run a native command and capture stdout+stderr as text plus its exit code. Never throws on
+# stderr output (Windows PowerShell 5.1 turns redirected stderr into errors under -ErrorAction Stop).
+function Invoke-Capture([string]$Exe, [string[]]$Arguments) {
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $out = & $Exe @Arguments 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
+    [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = (@($out) -join "`n") }
+}
+
+# Write text as UTF-8 WITHOUT a byte-order mark. Windows PowerShell 5.1 `Set-Content -Encoding utf8`
+# adds a BOM, which Python's JSON reader rejects ("Unexpected UTF-8 BOM").
+function Write-Utf8NoBom {
+    param([Parameter(Mandatory, Position = 0)][string]$Path, [Parameter(ValueFromPipeline)]$InputObject)
+    begin { $lines = New-Object System.Collections.Generic.List[string] }
+    process { $lines.Add([string]$InputObject) }
+    end { [IO.File]::WriteAllText($Path, (($lines -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false))) }
+}
+
 function Update-SessionPath {
     $m = [Environment]::GetEnvironmentVariable('Path', 'Machine')
     $u = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -76,8 +94,8 @@ function Get-Python {
     foreach ($c in @('python', 'python3')) {
         $cmd = Get-Command $c -ErrorAction SilentlyContinue
         if ($cmd -and $cmd.Source -notmatch 'WindowsApps') {
-            & $cmd.Source -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" 2>$null
-            if ($LASTEXITCODE -eq 0) { return $cmd.Source }
+            $r = Invoke-Capture $cmd.Source @('-c', 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)')
+            if ($r.ExitCode -eq 0) { return $cmd.Source }
         }
     }
     return $null
@@ -177,8 +195,7 @@ Write-Host "`n== 3. security-review package =="
 if (-not (Test-Path (Join-Path $pkg 'install.py'))) {
     Write-Bad "Package not found at $pkg."
 } else {
-    & $py -c "import cryptography" 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    if ((Invoke-Capture $py @('-c', 'import cryptography')).ExitCode -ne 0) {
         Write-Do "python -m pip install cryptography"
         & $py -m pip install cryptography
         if ($LASTEXITCODE -ne 0) { Write-Bad "pip install cryptography failed." }
@@ -230,14 +247,14 @@ if ($SkipDatabase) {
                 key_provider = @{ provider = 'passphrase-file'; path = $pem }
                 hub_id       = "local-$($env:COMPUTERNAME.ToLower())"
                 ecosystems   = @('NuGet', 'npm')
-            } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $hub
+            } | ConvertTo-Json -Depth 5 | Write-Utf8NoBom $hub
 
             Write-Do "snapdist hub-update (downloads OSV data; this can take a while)"
             & $py -B -E -s -m snapdist hub-update --config $hub
             if ($LASTEXITCODE -ne 0) { throw "hub-update failed (exit $LASTEXITCODE)." }
         } finally { Pop-Location }
 
-        @{ root = $storeDir; trust = $trust } | ConvertTo-Json | Set-Content -Encoding utf8 $storeCfg
+        @{ root = $storeDir; trust = $trust } | ConvertTo-Json | Write-Utf8NoBom $storeCfg
         Write-Ok "signed database store created"
     } catch {
         Write-Bad "Database setup failed: $($_.Exception.Message)"
@@ -250,6 +267,17 @@ if ($SkipDatabase) {
 # ---------------------------------------------------------------- 4b. Laya server (decision step)
 Write-Host "`n== 4b. Laya server for the decision step =="
 $layaExe = Join-Path $LayaHome '.venv\Scripts\laya-serve.exe'
+if (-not $SkipLaya -and -not (Test-Path $layaExe)) {
+    Write-Host ""
+    Write-Host "  Laya requirements (check before you continue):" -ForegroundColor Yellow
+    Write-Host "   - Disk:   about 3 GB free on the install drive ($((Split-Path -Qualifier $LayaHome))). Use -LayaHome <folder> to pick another drive."
+    Write-Host "   - Memory: about 8 GB of FREE RAM + virtual memory when you start it. Close Chrome, Discord and other heavy apps."
+    Write-Host "   - Windows 'paging file too small' (error 1455): free space on C: or raise the paging file (Settings > System > About >"
+    Write-Host "     Advanced system settings > Performance > Advanced > Virtual memory)."
+    Write-Host "   - Internet: about 1.5 GB for the install, plus about 0.8 GB for the model on first start."
+    Write-Host "   - Not needed unless you use the 'decision' step. Skip with -SkipLaya."
+    Write-Host ""
+}
 if ($SkipLaya) {
     Write-Warn2 "Skipped. The decision step needs a Laya server (see .specify\decision\README.md)."
 } elseif (Test-Path $layaExe) {
@@ -280,7 +308,7 @@ if ($SkipLaya) {
 Write-Host "`n== 5. Workflow steps (security-review, secrets-scan, env-check) =="
 Push-Location $repoRoot
 try {
-    $stepList = (& specify workflow step list 2>&1) -join "`n"
+    $stepList = (Invoke-Capture 'specify' @('workflow', 'step', 'list')).Output
     foreach ($name in @('security-review', 'secrets-scan', 'env-check')) {
         $has = $stepList -match "(?<![\w-])$([regex]::Escape($name))(?![\w-])"
         if ($has -and -not $Force) { Write-Ok "$name step already installed"; continue }

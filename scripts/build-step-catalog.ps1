@@ -70,6 +70,8 @@ foreach ($dir in Get-ChildItem (Join-Path $repoRoot 'steps') -Directory | Sort-O
 $catalogDir = Join-Path $repoRoot 'catalog'
 New-Item -ItemType Directory -Force $catalogDir | Out-Null
 $out = Join-Path $catalogDir 'steps.json'
-[ordered]@{ schema_version = '1.0'; steps = $steps } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $out
+# UTF-8 without a byte-order mark (Windows PowerShell 5.1 Set-Content -Encoding utf8 adds one).
+$json = [ordered]@{ schema_version = '1.0'; steps = $steps } | ConvertTo-Json -Depth 6
+[IO.File]::WriteAllText($out, $json + "`n", (New-Object Text.UTF8Encoding($false)))
 Write-Host "`nWrote $out"
 Write-Host "Catalog URL once pushed: $base/catalog/steps.json"

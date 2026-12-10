@@ -39,6 +39,15 @@ function Invoke-Native {
     return ($LASTEXITCODE -eq 0)
 }
 
+# Run a native command and capture stdout+stderr as text plus its exit code. Never throws on
+# stderr output (Windows PowerShell 5.1 turns redirected stderr into errors under -ErrorAction Stop).
+function Invoke-Capture([string]$Exe, [string[]]$Arguments) {
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $out = & $Exe @Arguments 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
+    [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = (@($out) -join "`n") }
+}
+
 Write-Host "== Prerequisites =="
 
 # git >= 2.41
@@ -81,7 +90,7 @@ if (Test-Cmd ocr) {
 
 Write-Host "`n== Claude Code plugin =="
 $pluginId = 'open-code-review@open-code-review'
-$pluginList = (& claude plugin list 2>&1) -join "`n"
+$pluginList = (Invoke-Capture 'claude' @('plugin', 'list')).Output
 if ($pluginList -match [regex]::Escape($pluginId)) {
     Write-Ok "$pluginId already installed"
 } else {
@@ -95,7 +104,7 @@ if ($pluginList -match [regex]::Escape($pluginId)) {
 Write-Host "`n== Spec Kit step =="
 Push-Location $repoRoot
 try {
-    $stepList = (& specify workflow step list 2>&1) -join "`n"
+    $stepList = (Invoke-Capture 'specify' @('workflow', 'step', 'list')).Output
     if (($stepList -match 'code-review') -and -not $Force) {
         Write-Ok "code-review step already installed (use -Force to reinstall)"
     } else {

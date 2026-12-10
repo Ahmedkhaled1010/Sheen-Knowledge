@@ -12,7 +12,7 @@ Binary files and files over 1 MB are skipped.
 
 | Type | Example it matches |
 |---|---|
-| `private-key` | `-----BEGIN RSA PRIVATE KEY-----` and similar headers |
+| `private-key` | PEM private-key block headers (RSA, EC, DSA, OpenSSH, PGP) |
 | `aws-access-key-id` | `AKIA...` / `ASIA...` ids |
 | `github-token` | `ghp_...`, `github_pat_...` |
 | `slack-token` | `xoxb-...` and similar |
