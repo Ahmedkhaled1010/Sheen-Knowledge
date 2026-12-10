@@ -1,0 +1,25 @@
+schema_version: "1.0"
+workflow:
+  id: release-stage-secure
+  name: Release stage - secure
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+
+steps:
+  # Runs the installed secrets-scan workflow. A pattern scan: a pass means nothing matched, not that there are no secrets.
+  - id: scan
+    type: workflow               # calls the installed workflow secrets-scan
+    workflow: secrets-scan
+    input: {}
+
+  - id: record
+    type: release-record         # steps/release-record
+    action: record
+    version: "{{ inputs.version }}"
+    stage: secure
+    summary: "secrets scan found nothing (pattern scan only)"

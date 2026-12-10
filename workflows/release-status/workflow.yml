@@ -1,0 +1,18 @@
+schema_version: "1.0"
+workflow:
+  id: release-status
+  name: Release - status
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+
+steps:
+  # Read only. Shows which stages passed and what is missing or stale. It never fails because a stage is missing.
+  - id: show
+    type: release-record         # steps/release-record
+    action: show
+    version: "{{ inputs.version }}"

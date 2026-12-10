@@ -1,0 +1,23 @@
+schema_version: "1.0"
+workflow:
+  id: release-init
+  name: Release - start the record
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+  stages:
+    type: string
+    default: ""
+    prompt: "Optional stage list. Empty = define, build, verify, secure, package. A leading ~ means the stage is not tied to the code, for example ~define,build,~package"
+
+steps:
+  # Creates releases/<version>/record.json. Commit it. It never overwrites an existing record.
+  - id: init
+    type: release-record         # steps/release-record
+    action: init
+    version: "{{ inputs.version }}"
+    stages: "{{ inputs.stages }}"

@@ -1,0 +1,52 @@
+schema_version: "1.0"
+workflow:
+  id: release-stage-package
+  name: Release stage - package (product owner)
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0 (items are tagged release-<version>)"
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  out:
+    type: string
+    default: ""
+    prompt: "Folder for the release notes, OUTSIDE the project (empty = Documents\\Sheen-Release-Notes)"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  # Read-only. Needs AZURE_DEVOPS_PAT with the vso.work scope.
+  - id: query
+    type: ado-query              # steps/ado-query
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "SELECT [System.Id] FROM WorkItems WHERE [System.Tags] CONTAINS 'release-{{ inputs.version }}' ORDER BY [System.Id]"
+
+  # Titles are used as written. A person must review the file before it is published.
+  - id: notes
+    type: release-notes          # steps/release-notes
+    items: "{{ steps.query.output }}"
+    version: "{{ inputs.version }}"
+    out: "{{ inputs.out }}"
+
+  # The notes file is recorded with its hash, so a later edit is visible in the check.
+  - id: record
+    type: release-record         # steps/release-record
+    action: record
+    version: "{{ inputs.version }}"
+    stage: package
+    summary: "release notes written ({{ steps.notes.output.included }} items)"
+    evidence: ["{{ steps.notes.output.path }}"]

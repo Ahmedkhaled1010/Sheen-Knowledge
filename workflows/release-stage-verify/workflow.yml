@@ -1,0 +1,41 @@
+schema_version: "1.0"
+workflow:
+  id: release-stage-verify
+  name: Release stage - verify (QC)
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+  criteria:
+    type: string
+    default: "docs/acceptance-criteria.md"
+    prompt: "Acceptance criteria file (template: docs/qc/acceptance-criteria-template.md)"
+  manual:
+    type: string
+    default: ""
+    prompt: "Optional manual results JSON (template: docs/qc/manual-results-template.json)"
+
+steps:
+  # Build and test everything again, keep the evidence, and fail on failing, missing or unrun tests.
+  - id: regression
+    type: workflow               # calls the installed workflow regression-run
+    workflow: regression-run
+    input: {}
+
+  # Every acceptance criterion is verified by a passing test or a complete manual record.
+  - id: acceptance
+    type: workflow               # calls the installed workflow acceptance-verification
+    workflow: acceptance-verification
+    input:
+      criteria: "{{ inputs.criteria }}"
+      manual: "{{ inputs.manual }}"
+
+  - id: record
+    type: release-record         # steps/release-record
+    action: record
+    version: "{{ inputs.version }}"
+    stage: verify
+    summary: "regression run passed and every acceptance criterion is verified"
