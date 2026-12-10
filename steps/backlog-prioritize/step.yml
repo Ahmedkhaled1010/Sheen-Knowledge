@@ -1,0 +1,6 @@
+step:
+  type_key: backlog-prioritize
+  name: Backlog Prioritize
+  version: 0.1.0
+  author: Sheen
+  description: Ranks backlog items with a transparent score (WSJF or value per effort). Items missing inputs are listed as not scored, never guessed.

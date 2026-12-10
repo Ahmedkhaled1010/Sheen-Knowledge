@@ -1,0 +1,6 @@
+step:
+  type_key: ado-create
+  name: Azure DevOps Create
+  version: 0.1.0
+  author: Sheen
+  description: Creates Azure DevOps work items. Preview by default; real creation needs mode create and confirm true. Skips items that already exist, never overwrites.

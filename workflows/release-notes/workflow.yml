@@ -1,0 +1,40 @@
+schema_version: "1.0"
+workflow:
+  id: release-notes
+  name: Release notes
+  version: "0.1.0"
+
+inputs:
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+  wiql:
+    type: string
+    required: true
+    prompt: "WIQL for the items in this release (states differ by process; see docs/product/wiql-examples.md)"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  - id: query
+    type: ado-query              # steps/ado-query (read only, vso.work)
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "{{ inputs.wiql }}"
+
+  - id: notes
+    type: release-notes          # steps/release-notes
+    items: "{{ steps.query.output }}"
+    version: "{{ inputs.version }}"

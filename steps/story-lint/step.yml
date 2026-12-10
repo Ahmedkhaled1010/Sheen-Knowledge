@@ -1,0 +1,6 @@
+step:
+  type_key: story-lint
+  name: Story Lint
+  version: 0.1.0
+  author: Sheen
+  description: Checks user stories against INVEST-style rules (value, estimate, size, acceptance criteria, testable wording) from a Markdown file or Azure DevOps items.

@@ -1,0 +1,6 @@
+step:
+  type_key: scope-change
+  name: Scope Change
+  version: 0.1.0
+  author: Sheen
+  description: Compares two backlog snapshots and reports added, removed and changed items with the effort delta. Unestimated additions are flagged.

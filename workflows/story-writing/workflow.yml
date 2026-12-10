@@ -1,0 +1,56 @@
+schema_version: "1.0"
+workflow:
+  id: story-writing
+  name: Story writing
+  version: "0.1.0"
+
+inputs:
+  stories:
+    type: string
+    default: "docs/stories.md"
+    prompt: "Markdown file with the stories (template: docs/product/stories-template.md)"
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  # 1. Local check. No Azure DevOps access needed. Stops on high findings (no acceptance criteria, duplicates).
+  - id: lint
+    type: story-lint             # steps/story-lint
+    file: "{{ inputs.stories }}"
+    fail_on: high
+
+  # 2. Shows exactly what would be created. Makes no network call.
+  - id: preview
+    type: ado-create             # steps/ado-create
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    items: "{{ steps.lint.output.stories }}"
+    mode: preview
+
+  # 3. A person approves. Rejecting (or no answer) aborts the run and nothing is created.
+  - id: approve
+    type: gate                   # built-in human review
+    message: "Create these work items in Azure DevOps? Preview: {{ steps.preview.output.summary }}"
+    options: [approve, reject]
+    on_reject: abort
+
+  # 4. Needs AZURE_DEVOPS_PAT with the vso.work_write scope. Skips titles that already exist.
+  - id: create
+    type: ado-create             # steps/ado-create
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    items: "{{ steps.lint.output.stories }}"
+    mode: create
+    confirm: true

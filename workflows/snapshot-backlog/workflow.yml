@@ -1,0 +1,42 @@
+schema_version: "1.0"
+workflow:
+  id: snapshot-backlog
+  name: Snapshot backlog
+  version: "0.1.0"
+
+inputs:
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  wiql:
+    type: string
+    required: true
+    prompt: "WIQL for the items to snapshot"
+  out:
+    type: string
+    required: true
+    prompt: "A NEW folder OUTSIDE the project for the snapshot (for example C:\\PO\\snapshots\\2026-12-01)"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  - id: query
+    type: ado-query              # steps/ado-query (read only, vso.work)
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "{{ inputs.wiql }}"
+
+  # Saves the items as backlog.json (plus a hash manifest) for the scope-change-review workflow.
+  - id: save
+    type: evidence-collect       # steps/evidence-collect
+    out: "{{ inputs.out }}"
+    data:
+      backlog: "{{ steps.query.output }}"
