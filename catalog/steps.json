@@ -1,6 +1,15 @@
 {
     "schema_version":  "1.0",
     "steps":  {
+                  "build-test":  {
+                                     "version":  "0.1.0",
+                                     "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/build-test/step.yml",
+                                     "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/build-test/__init__.py",
+                                     "sha256":  {
+                                                    "step.yml":  "3ea4084e9f302e6d210694e22d3264632c3d248bda704c5cb33360b548e89c76",
+                                                    "__init__.py":  "ef4b664867c2ad91d164cb7992fd5e912216aa4b75aa35908b09ff055b9c6027"
+                                                }
+                                 },
                   "code-review":  {
                                       "version":  "0.1.0",
                                       "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/code-review/step.yml",
@@ -10,6 +19,15 @@
                                                      "__init__.py":  "3f7aad8b3ddd1701c55233e87f67fe2c3847291ddf19ed49e481efbe47d84909"
                                                  }
                                   },
+                  "detect-stack":  {
+                                       "version":  "0.1.0",
+                                       "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/detect-stack/step.yml",
+                                       "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/detect-stack/__init__.py",
+                                       "sha256":  {
+                                                      "step.yml":  "7cd8ffa16e51072a42adcc37b99ff568103337b131a958640e54015bd77064d1",
+                                                      "__init__.py":  "ec6348cd1152b9d270abaaea8a2a7504bdaae8b049f12e9b297c41e6fec198e9"
+                                                  }
+                                   },
                   "env-check":  {
                                     "version":  "0.1.0",
                                     "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/env-check/step.yml",
@@ -19,6 +37,15 @@
                                                    "__init__.py":  "a705882d3826fd0e5652cb82bb38d5d3637ca7c2f970077b7114240b34a9e45f"
                                                }
                                 },
+                  "quality-gate":  {
+                                       "version":  "0.1.0",
+                                       "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/quality-gate/step.yml",
+                                       "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/quality-gate/__init__.py",
+                                       "sha256":  {
+                                                      "step.yml":  "bba31229f6b4c667c1f7cd32c185975b3ac4c0bee0d15ec2572ca1bf460aecee",
+                                                      "__init__.py":  "36b97fe52e603ff211a2a250156ad92fd05f89d575621cbcc8c9b34830cca361"
+                                                  }
+                                   },
                   "secrets-scan":  {
                                        "version":  "0.1.0",
                                        "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/secrets-scan/step.yml",
