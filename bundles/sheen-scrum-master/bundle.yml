@@ -1,0 +1,57 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-scrum-master
+  name: Sheen Scrum Master
+  version: 0.1.0
+  role: scrum-master
+  description: "Scrum master bundle: sprint planning check, daily blocked-work and WIP check, sprint review report and retrospective action tracking."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  tools:
+    - python
+    - git
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+# Sprint data comes from Azure DevOps through ado-query (from sheen-product-owner), using your own
+# personal access token in an environment variable: docs/product/ado-token-setup.md
+provides:
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+  workflows:
+    - id: sprint-planning
+      version: 0.1.0
+    - id: daily-scrum
+      version: 0.1.0
+    - id: sprint-review
+      version: 0.1.0
+    - id: retrospective
+      version: 0.1.0
+  steps:
+    - id: sprint-report
+      version: 0.1.0
+    - id: blocked-work
+      version: 0.1.0
+    - id: wip-check
+      version: 0.1.0
+    - id: plan-check
+      version: 0.1.0
+    - id: retro-actions
+      version: 0.1.0
+    # Used by the workflows (from sheen-product-owner). Install those steps as well.
+    - id: ado-query
+      version: 0.1.0
+    - id: story-lint
+      version: 0.1.0
+
+tags:
+  - scrum-master
+  - sprint
+  - azure-devops

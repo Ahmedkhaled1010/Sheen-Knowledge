@@ -1,0 +1,6 @@
+step:
+  type_key: sprint-report
+  name: Sprint Report
+  version: 0.1.0
+  author: Sheen
+  description: Summarizes a sprint from work items (points and items by state, completion, not-done items, unestimated work). Reports the state at query time, not history.

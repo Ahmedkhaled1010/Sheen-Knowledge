@@ -37,6 +37,15 @@
                                                             "__init__.py":  "698436b05aef1f32d0f8b1a5874e9924482d152674714263341b223b1e15d55d"
                                                         }
                                          },
+                  "blocked-work":  {
+                                       "version":  "0.1.0",
+                                       "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/blocked-work/step.yml",
+                                       "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/blocked-work/__init__.py",
+                                       "sha256":  {
+                                                      "step.yml":  "9df61cc245521b654090c4364f4e6db29b9615a8d16a2addf749c1d4c3608715",
+                                                      "__init__.py":  "d2865f6f5f418eb9eb909f141340a4d0724c2f203f23ebbd8e0d0d48ab1d37ca"
+                                                  }
+                                   },
                   "build-test":  {
                                      "version":  "0.1.0",
                                      "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/build-test/step.yml",
@@ -136,6 +145,15 @@
                                                   "__init__.py":  "bc334ad1720ad15d01c6aa8726e9ab7d41a19ff36e41abe024c3c34c8fbbfb40"
                                               }
                                },
+                  "plan-check":  {
+                                     "version":  "0.1.0",
+                                     "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/plan-check/step.yml",
+                                     "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/plan-check/__init__.py",
+                                     "sha256":  {
+                                                    "step.yml":  "4615c2bf05a6d61cf43800c092b2424fc703a3ba2df79080c35fbe2759824b13",
+                                                    "__init__.py":  "de239fd457c2e31c4d311c7875f09c13d26f7d7314324d97d4bed407bdce50e2"
+                                                }
+                                 },
                   "quality-gate":  {
                                        "version":  "0.1.0",
                                        "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/quality-gate/step.yml",
@@ -172,6 +190,15 @@
                                                            "__init__.py":  "df9cf377fd7f8ab893e1f50b2ce3448b21bb07d7cde110a091c660832232e76c"
                                                        }
                                         },
+                  "retro-actions":  {
+                                        "version":  "0.1.0",
+                                        "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/retro-actions/step.yml",
+                                        "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/retro-actions/__init__.py",
+                                        "sha256":  {
+                                                       "step.yml":  "21d37e54f605ec320d930dba4890bb08aac173a6e25e57de87f3ce9bbf407530",
+                                                       "__init__.py":  "6dda097bda773c23d7816edf8093adc18145bdbe091eb0a1c9766983f189b490"
+                                                   }
+                                    },
                   "scope-change":  {
                                        "version":  "0.1.0",
                                        "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/scope-change/step.yml",
@@ -199,6 +226,15 @@
                                                          "__init__.py":  "fa5f99b18896a30928e2d746af0b07019ddcaf800cc2a27f92fc549a2c06acee"
                                                      }
                                       },
+                  "sprint-report":  {
+                                        "version":  "0.1.0",
+                                        "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/sprint-report/step.yml",
+                                        "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/sprint-report/__init__.py",
+                                        "sha256":  {
+                                                       "step.yml":  "38a2e6860dfa32fa54143742161901f58902689e7ca62733d5f7413632721c2a",
+                                                       "__init__.py":  "daa937261acc81b364c36c0531bf3a70faf707a24e59f9e2373d3565c8b838cd"
+                                                   }
+                                    },
                   "story-lint":  {
                                      "version":  "0.1.0",
                                      "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/story-lint/step.yml",
@@ -207,6 +243,15 @@
                                                     "step.yml":  "8c12b8ac7a74e631bca466f67a28c80ed064ec2e168004dea1c6fb842570f7a4",
                                                     "__init__.py":  "ecee31aa7675616d6b6e0bbe2ed0f0582b4996d3d2e12f321d646d0f58bddd93"
                                                 }
-                                 }
+                                 },
+                  "wip-check":  {
+                                    "version":  "0.1.0",
+                                    "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/wip-check/step.yml",
+                                    "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/wip-check/__init__.py",
+                                    "sha256":  {
+                                                   "step.yml":  "536b836c68816b0a1af09872553f8f1f5e00195eb47ec0b23949e8eb3eb21c63",
+                                                   "__init__.py":  "d4642d0f5d50150a87daccba6bfe98a902c76ea642084cf977bd97275e4551d7"
+                                               }
+                                }
               }
 }
