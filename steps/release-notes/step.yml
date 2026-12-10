@@ -1,0 +1,6 @@
+step:
+  type_key: release-notes
+  name: Release Notes
+  version: 0.1.0
+  author: Sheen
+  description: Builds release notes from work items, grouped by type, excluding internal items. Writes Markdown outside the project. Titles are used as written.

@@ -1,0 +1,58 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-product-owner
+  name: Sheen Product Owner
+  version: 0.1.0
+  role: product-owner
+  description: "Product owner bundle: Azure DevOps backlog query, story lint, prioritization, guarded work item creation, release notes and scope-change review."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  tools:
+    - python
+    - git
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+# The Azure DevOps steps need your own personal access token in an environment variable: docs/product/ado-token-setup.md
+provides:
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+  workflows:
+    - id: backlog-refinement
+      version: 0.1.0
+    - id: story-writing
+      version: 0.1.0
+    - id: release-notes
+      version: 0.1.0
+    - id: snapshot-backlog
+      version: 0.1.0
+    - id: scope-change-review
+      version: 0.1.0
+  steps:
+    - id: ado-query
+      version: 0.1.0
+    - id: ado-create
+      version: 0.1.0
+    - id: story-lint
+      version: 0.1.0
+    - id: backlog-prioritize
+      version: 0.1.0
+    - id: release-notes
+      version: 0.1.0
+    - id: scope-change
+      version: 0.1.0
+    # Used by snapshot-backlog (from sheen-qc). Install that step as well.
+    - id: evidence-collect
+      version: 0.1.0
+
+tags:
+  - product-owner
+  - azure-devops
+  - backlog

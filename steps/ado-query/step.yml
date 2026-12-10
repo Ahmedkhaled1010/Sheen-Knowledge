@@ -1,0 +1,6 @@
+step:
+  type_key: ado-query
+  name: Azure DevOps Query
+  version: 0.1.0
+  author: Sheen
+  description: Read-only Azure DevOps work item query (WIQL) using your own personal access token from an environment variable. Returns normalized work items.

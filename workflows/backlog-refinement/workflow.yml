@@ -1,0 +1,44 @@
+schema_version: "1.0"
+workflow:
+  id: backlog-refinement
+  name: Backlog refinement
+  version: "0.1.0"
+
+inputs:
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  wiql:
+    type: string
+    default: "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] IN ('User Story','Product Backlog Item') AND [System.State] IN ('New','Approved') ORDER BY [System.Id]"
+    prompt: "WIQL query for the items to refine (see docs/product/wiql-examples.md)"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  # Read-only. Needs AZURE_DEVOPS_PAT with the vso.work (read) scope. See docs/product/ado-token-setup.md.
+  - id: query
+    type: ado-query              # steps/ado-query
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "{{ inputs.wiql }}"
+
+  # Reports what is not ready; does not stop the run so you still get the ranking.
+  - id: lint
+    type: story-lint             # steps/story-lint
+    items: "{{ steps.query.output }}"
+    fail_on: none
+
+  # Value per effort needs only business value and points. Items without them are listed as not scored.
+  - id: prioritize
+    type: backlog-prioritize     # steps/backlog-prioritize
+    items: "{{ steps.query.output }}"
+    method: value_per_effort

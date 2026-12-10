@@ -1,0 +1,22 @@
+schema_version: "1.0"
+workflow:
+  id: scope-change-review
+  name: Scope change review
+  version: "0.1.0"
+
+inputs:
+  before:
+    type: string
+    required: true
+    prompt: "Path to the earlier backlog snapshot (backlog.json from snapshot-backlog)"
+  after:
+    type: string
+    required: true
+    prompt: "Path to the later backlog snapshot"
+
+steps:
+  - id: scope
+    type: scope-change           # steps/scope-change
+    before: "{{ inputs.before }}"
+    after: "{{ inputs.after }}"
+    fail_on_unestimated_added: true
