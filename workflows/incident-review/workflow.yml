@@ -1,0 +1,54 @@
+schema_version: "1.0"
+workflow:
+  id: incident-review
+  name: Incident review
+  version: "0.1.0"
+
+inputs:
+  report:
+    type: string
+    default: "docs/incidents/report.md"
+    prompt: "Path to the post-incident report (template: docs/incidents/incident-report-template.md)"
+  folder:
+    type: string
+    default: "docs/incidents"
+    prompt: "Folder holding the incident reports, scanned for secrets (run from the project root)"
+
+steps:
+  # 1. A report is shared widely. Stop early if it holds a secret or personal data.
+  - id: secrets
+    type: secrets-scan           # steps/secrets-scan
+    target: "{{ inputs.folder }}"
+    fail_on_findings: true
+
+  - id: pii
+    type: pii-scan               # steps/pii-scan
+    include: ["{{ inputs.report }}"]
+    fail_on_findings: true
+
+  # 2. The timeline: every event has a time zone, durations are computed from it.
+  - id: timeline
+    type: incident-timeline      # steps/incident-timeline
+    report: "{{ inputs.report }}"
+    fail_on: high
+
+  # 3. Required sections, quantified impact, blameless wording, action items.
+  - id: lint
+    type: incident-lint          # steps/incident-lint
+    report: "{{ inputs.report }}"
+    fail_on: high
+
+  # 4. Every action has an owner and a due date, or it will not happen.
+  - id: actions
+    type: retro-actions          # steps/retro-actions
+    file: "{{ inputs.report }}"
+    fail_on_unowned: true
+    fail_on_undated: true
+
+  # 5. A person accepts the review. Reject, or no answer, aborts. Run this in an interactive terminal.
+  - id: accept
+    type: gate                   # built-in human review
+    message: "Accept this incident review? {{ steps.timeline.output.summary }}. Actions: {{ steps.actions.output.summary }}"
+    show_file: "{{ inputs.report }}"
+    options: [approve, reject]
+    on_reject: abort
