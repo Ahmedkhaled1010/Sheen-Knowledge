@@ -1,0 +1,17 @@
+schema_version: "1.0"
+workflow:
+  id: requirements-analysis
+  name: Requirements analysis
+  version: "0.1.0"
+
+inputs:
+  file:
+    type: string
+    default: "docs/requirements.md"
+    prompt: "Path to the requirements Markdown file (lines like '- REQ-1: ...')"
+
+steps:
+  - id: lint
+    type: requirements-lint      # steps/requirements-lint
+    file: "{{ inputs.file }}"
+    fail_on: high

@@ -1,0 +1,6 @@
+[
+  {"name": "Total records", "file": "analysis/data.csv", "op": "count", "expected": 12400},
+  {"name": "Average order value", "file": "analysis/data.csv", "op": "mean", "column": "amount", "expected": "42.15"},
+  {"name": "SMB records", "file": "analysis/data.csv", "op": "count", "where": {"segment": "SMB"}, "expected": 5200},
+  {"name": "Distinct customers", "file": "analysis/data.csv", "op": "distinct", "column": "customer_id", "expected": 9800}
+]

@@ -1,0 +1,6 @@
+step:
+  type_key: requirements-lint
+  name: Requirements Lint
+  version: 0.1.0
+  author: Sheen
+  description: Checks requirement statements for duplicate ids, TBDs, vague or unmeasurable wording and missing obligation words.

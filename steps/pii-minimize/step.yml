@@ -1,0 +1,6 @@
+step:
+  type_key: pii-minimize
+  name: PII Minimizer
+  version: 0.1.0
+  author: Sheen
+  description: Writes a minimized copy of a CSV with chosen columns dropped or salted-hashed (pseudonymized). Never overwrites the input.
