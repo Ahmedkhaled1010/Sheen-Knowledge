@@ -1,0 +1,53 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-analyst
+  name: Sheen Analyst
+  version: 0.1.0
+  role: analyst
+  description: "Analyst bundle: data profiling, personal-data scan and minimization, calculation re-check, report lint and requirements lint."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  tools:
+    - git
+    - python
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+provides:
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+  workflows:
+    - id: data-analysis
+      version: 0.1.0
+    - id: report-review
+      version: 0.1.0
+    - id: requirements-analysis
+      version: 0.1.0
+    - id: minimize-data
+      version: 0.1.0
+  steps:
+    - id: data-profile
+      version: 0.1.0
+    - id: pii-scan
+      version: 0.1.0
+    - id: pii-minimize
+      version: 0.1.0
+    - id: calc-check
+      version: 0.1.0
+    - id: report-lint
+      version: 0.1.0
+    - id: requirements-lint
+      version: 0.1.0
+
+tags:
+  - analyst
+  - data
+  - privacy
+  - quality

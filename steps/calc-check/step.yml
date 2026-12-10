@@ -1,0 +1,6 @@
+step:
+  type_key: calc-check
+  name: Calculation Check
+  version: 0.1.0
+  author: Sheen
+  description: Recomputes figures stated in a report (count, sum, mean, median, min, max, distinct) from the CSV data and compares them with the stated values.

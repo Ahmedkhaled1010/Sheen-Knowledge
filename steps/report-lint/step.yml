@@ -1,0 +1,6 @@
+step:
+  type_key: report-lint
+  name: Report Lint
+  version: 0.1.0
+  author: Sheen
+  description: Checks an analysis report for required sections (assumptions, limitations, data, method), causal claims without a stated design, and percentages without a sample size.

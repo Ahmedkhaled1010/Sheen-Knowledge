@@ -1,0 +1,42 @@
+schema_version: "1.0"
+workflow:
+  id: data-analysis
+  name: Data analysis check
+  version: "0.1.0"
+
+inputs:
+  data:
+    type: string
+    default: "analysis/data.csv"
+    prompt: "Path to the CSV data file (inside the project)"
+  report:
+    type: string
+    default: "analysis/report.md"
+    prompt: "Path to the analysis report (Markdown)"
+  checks:
+    type: string
+    default: "analysis/checks.json"
+    prompt: "Path to the JSON list of figures to recompute"
+
+steps:
+  # 1. Stop if the data holds personal data. Minimize it first (workflow: minimize-data).
+  - id: pii
+    type: pii-scan               # steps/pii-scan
+    include: ["{{ inputs.data }}"]
+    fail_on_findings: true
+
+  # 2. Data quality.
+  - id: profile
+    type: data-profile           # steps/data-profile
+    file: "{{ inputs.data }}"
+    fail_on: high
+
+  # 3. Recompute the figures the report states.
+  - id: calc
+    type: calc-check             # steps/calc-check
+    checks_file: "{{ inputs.checks }}"
+
+  # 4. Assumptions, limitations, causal wording.
+  - id: lint
+    type: report-lint            # steps/report-lint
+    report: "{{ inputs.report }}"

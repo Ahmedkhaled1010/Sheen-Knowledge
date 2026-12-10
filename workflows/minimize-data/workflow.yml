@@ -1,0 +1,28 @@
+schema_version: "1.0"
+workflow:
+  id: minimize-data
+  name: Minimize personal data
+  version: "0.1.0"
+
+inputs:
+  data:
+    type: string
+    default: "analysis/data.csv"
+    prompt: "Path to the CSV data file (inside the project)"
+  out:
+    type: string
+    required: true
+    prompt: "Where to write the minimized copy (a NEW file OUTSIDE the project)"
+
+steps:
+  - id: scan
+    type: pii-scan               # steps/pii-scan
+    include: ["{{ inputs.data }}"]
+    fail_on_findings: false      # we want the findings so the next step can use them
+
+  - id: minimize
+    type: pii-minimize           # steps/pii-minimize
+    input: "{{ inputs.data }}"
+    out: "{{ inputs.out }}"
+    drop_detected: true          # drops every column the scan flagged (patterns and sensitive names)
+    scan: "{{ steps.scan.output }}"

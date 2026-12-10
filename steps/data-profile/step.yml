@@ -1,0 +1,6 @@
+step:
+  type_key: data-profile
+  name: Data Profile
+  version: 0.1.0
+  author: Sheen
+  description: Profiles a CSV file (types, nulls, duplicates, ranges, outliers) and lists data-quality issues. Reports aggregates only, no row values unless asked.

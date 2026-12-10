@@ -1,0 +1,6 @@
+step:
+  type_key: pii-scan
+  name: PII Scan
+  version: 0.1.0
+  author: Sheen
+  description: Report-only scan of CSV and text files for personal data patterns and sensitive column names. Reports file, column or line and type, never the value.

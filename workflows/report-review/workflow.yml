@@ -1,0 +1,25 @@
+schema_version: "1.0"
+workflow:
+  id: report-review
+  name: Report review
+  version: "0.1.0"
+
+inputs:
+  report:
+    type: string
+    default: "analysis/report.md"
+    prompt: "Path to the analysis report (Markdown)"
+  checks:
+    type: string
+    default: "analysis/checks.json"
+    prompt: "Path to the JSON list of figures to recompute"
+
+steps:
+  - id: calc
+    type: calc-check             # steps/calc-check
+    checks_file: "{{ inputs.checks }}"
+
+  - id: lint
+    type: report-lint            # steps/report-lint
+    report: "{{ inputs.report }}"
+    fail_on: warn                # reviewers see causal wording and missing sample sizes as failures too
