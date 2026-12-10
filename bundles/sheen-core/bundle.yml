@@ -5,7 +5,7 @@ bundle:
   name: Sheen Core
   version: 0.1.0
   role: everyone
-  description: Shared base for every Sheen role bundle: code review, security review, secrets scan and onboarding check.
+  description: "Shared base for every Sheen role bundle: code review, security review, secrets scan and onboarding check."
   author: Sheen
   license: UNLICENSED
 
