@@ -16,7 +16,16 @@ It is safe to re-run; finished parts are skipped. It will:
 2. Set up **code-review**: `ocr` CLI, the Claude Code plugin `open-code-review@open-code-review`, and the step.
 3. Set up **security-review**: `pip install cryptography`, verify the package in `tools\security-review` against its SHA-256 manifest, and write its config.
 4. Create **your own** signing key and signed vulnerability database (OSV, NuGet + npm; internet needed, a few hundred MB). You choose the passphrase; it is never stored. Skip with `-SkipDatabase`.
-5. Install the `security-review` step and run a final preflight.
+5. Install **Laya**, the local server the `decision` step needs, into `%USERPROFILE%\laya` (outside the repo; about 1-1.5 GB now plus about 0.8 GB of models on first start). Skip with `-SkipLaya`; change the folder with `-LayaHome`.
+6. Install the `security-review` step and run a final preflight.
+
+**Before using the `decision` step**, start Laya in its own PowerShell window and keep it open:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-laya.ps1
+```
+
+The first start downloads the model. Use `-Offline` afterwards. Check with `Invoke-RestMethod http://127.0.0.1:8000/health`. Setup does not start the server; it only installs it.
 
 **You must still have yourself:** Claude Code (signed in with your own account) and Spec Kit (`specify`). The script reports them if missing but does not install them.
 

@@ -23,6 +23,9 @@
 .PARAMETER SkipDatabase   Skip step 4 (dependency scan will report NOT_ASSESSED until done).
 .PARAMETER UpdateDatabase Only refresh the vulnerability database (asks for your passphrase).
 .PARAMETER Force          Reinstall the workflow steps.
+.PARAMETER SkipLaya       Skip the Laya server install used by the `decision` step.
+.PARAMETER LayaHome       Where Laya is installed (default: %USERPROFILE%\laya). Outside the repo.
+                          Start it with scripts\start-laya.ps1 (same -LayaHome if you changed it).
 .PARAMETER UseBundle      Also register the Sheen step catalog and run `specify bundle install` for
                           bundles\sheen-knowledge. UNVERIFIED against a real Spec Kit install; bundle
                           install is not transactional. The --dev installs below still run afterwards
@@ -39,6 +42,8 @@ param(
     [switch]$UpdateDatabase,
     [switch]$Force,
     [switch]$UseBundle,
+    [switch]$SkipLaya,
+    [string]$LayaHome = (Join-Path $HOME 'laya'),
     [string]$StepCatalogUrl = 'https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/catalog/steps.json'
 )
 
@@ -239,6 +244,35 @@ if ($SkipDatabase) {
     } finally {
         [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
         Remove-Item Env:SNAPDIST_KEY_PASSPHRASE -ErrorAction SilentlyContinue
+    }
+}
+
+# ---------------------------------------------------------------- 4b. Laya server (decision step)
+Write-Host "`n== 4b. Laya server for the decision step =="
+$layaExe = Join-Path $LayaHome '.venv\Scripts\laya-serve.exe'
+if ($SkipLaya) {
+    Write-Warn2 "Skipped. The decision step needs a Laya server (see .specify\decision\README.md)."
+} elseif (Test-Path $layaExe) {
+    Write-Ok "Laya already installed at $LayaHome (start it with scripts\start-laya.ps1)"
+} elseif (-not (Confirm-Step "Install Laya locally in $LayaHome (downloads about 1-1.5 GB now, plus about 0.8 GB of models on first start)?")) {
+    Write-Warn2 "Skipped. Re-run scripts\setup.ps1 later to install it."
+} else {
+    if (-not (Test-Cmd uv)) { Install-WithWinget 'astral-sh.uv' 'uv' }
+    if (-not (Test-Cmd uv)) {
+        Write-Bad "uv not found; cannot install Laya. Install uv (https://docs.astral.sh/uv/) and re-run."
+    } else {
+        try {
+            New-Item -ItemType Directory -Force $LayaHome | Out-Null
+            $venv = Join-Path $LayaHome '.venv'
+            Write-Do "uv venv $venv --python 3.12"
+            & uv venv $venv --python 3.12
+            if ($LASTEXITCODE -ne 0) { throw "uv venv failed (exit $LASTEXITCODE)." }
+            Write-Do "uv pip install laya[serve]==0.5.13 (CPU Torch; large download)"
+            & uv pip install --python (Join-Path $venv 'Scripts\python.exe') 'laya[serve]==0.5.13' --torch-backend=cpu
+            if ($LASTEXITCODE -ne 0) { throw "uv pip install failed (exit $LASTEXITCODE)." }
+            if (-not (Test-Path $layaExe)) { throw "laya-serve.exe not found after install." }
+            Write-Ok "Laya installed. Start it in its own window: scripts\start-laya.ps1"
+        } catch { Write-Bad "Laya install failed: $($_.Exception.Message)" }
     }
 }
 
