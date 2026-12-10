@@ -1,0 +1,6 @@
+step:
+  type_key: testplan-status
+  name: Test Plan Status
+  version: 0.1.0
+  author: Sheen
+  description: "Compares a test plan with real test results and manual records: which planned cases passed, failed or did not run, and whether the exit rules are met. Planned cases with no result are never counted as passed."

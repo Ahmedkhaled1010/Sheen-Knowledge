@@ -271,6 +271,24 @@
                                                     "__init__.py":  "ecee31aa7675616d6b6e0bbe2ed0f0582b4996d3d2e12f321d646d0f58bddd93"
                                                 }
                                  },
+                  "testplan-lint":  {
+                                        "version":  "0.1.0",
+                                        "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/testplan-lint/step.yml",
+                                        "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/testplan-lint/__init__.py",
+                                        "sha256":  {
+                                                       "step.yml":  "e1501444929d0b4100b055d2e256977c425e19fa54b4e002e01fa227858c0ad2",
+                                                       "__init__.py":  "922d3962b31f88dc6918649f1d25b0797d208e3da9a473a4a1d63c642fcb7f73"
+                                                   }
+                                    },
+                  "testplan-status":  {
+                                          "version":  "0.1.0",
+                                          "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/testplan-status/step.yml",
+                                          "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/testplan-status/__init__.py",
+                                          "sha256":  {
+                                                         "step.yml":  "1bb3f8d05f6c06c7a3b0e7ca5880c83fe4249e0a43bb0c1e26fbb1148ce265f7",
+                                                         "__init__.py":  "b674ce5f6931d1971e76a522265b5811353c6e12686dc99715e28f8dfccd48a7"
+                                                     }
+                                      },
                   "wip-check":  {
                                     "version":  "0.1.0",
                                     "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/wip-check/step.yml",

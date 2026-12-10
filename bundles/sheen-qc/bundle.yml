@@ -3,9 +3,9 @@ schema_version: "1.1"
 bundle:
   id: sheen-qc
   name: Sheen QC
-  version: 0.1.0
+  version: 0.2.0
   role: qc
-  description: "QC bundle: acceptance verification, evidence collection, flaky-test detection, defect reporting, regression runs and release sign-off."
+  description: "QC bundle: test planning with traceability, test plan status, acceptance verification, evidence collection, flaky-test detection, defect reporting, regression runs and release sign-off."
   author: Sheen
   license: UNLICENSED
 
@@ -19,12 +19,15 @@ requires:
 
 # Components resolve through catalogs or installed components, not from local folders.
 # Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
-# Not built yet: a test-planning workflow (the templates in docs/qc/ cover the manual part).
 provides:
   bundles:
     - id: sheen-core
       version: 0.1.0
   workflows:
+    - id: test-planning
+      version: 0.1.0
+    - id: test-execution-status
+      version: 0.1.0
     - id: acceptance-verification
       version: 0.1.0
     - id: regression-run
@@ -32,6 +35,10 @@ provides:
     - id: release-signoff
       version: 0.1.0
   steps:
+    - id: testplan-lint
+      version: 0.1.0
+    - id: testplan-status
+      version: 0.1.0
     - id: acceptance-check
       version: 0.1.0
     - id: evidence-collect
