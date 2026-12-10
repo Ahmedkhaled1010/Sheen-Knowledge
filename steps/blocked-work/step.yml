@@ -1,0 +1,6 @@
+step:
+  type_key: blocked-work
+  name: Blocked Work
+  version: 0.1.0
+  author: Sheen
+  description: Lists blocked work items (by tag or state), how long they have been blocked when dates are available, and blocked items nobody owns.

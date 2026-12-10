@@ -1,0 +1,59 @@
+schema_version: "1.0"
+workflow:
+  id: sprint-planning
+  name: Sprint planning check
+  version: "0.1.0"
+
+inputs:
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  iteration:
+    type: string
+    required: true
+    prompt: "Iteration path of the sprint, for example MyProject\\Sprint 12 (no single quotes)"
+  capacity:
+    type: string
+    default: ""
+    prompt: "Team capacity in points for this sprint (optional)"
+  velocity:
+    type: string
+    default: ""
+    prompt: "Recent sprint velocities, oldest first, separated by commas (optional), for example 21,18,25"
+  goal:
+    type: string
+    default: ""
+    prompt: "The sprint goal"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  # Read-only. Needs AZURE_DEVOPS_PAT with the vso.work scope. See docs/product/ado-token-setup.md.
+  - id: query
+    type: ado-query              # steps/ado-query
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "SELECT [System.Id] FROM WorkItems WHERE [System.IterationPath] = '{{ inputs.iteration }}' AND [System.WorkItemType] IN ('User Story','Product Backlog Item','Bug') ORDER BY [System.Id]"
+
+  # Are the stories in the sprint ready? Report only.
+  - id: ready
+    type: story-lint             # steps/story-lint
+    items: "{{ steps.query.output }}"
+    fail_on: none
+
+  # Commitment against capacity and velocity. Fails on high flags (over capacity, mostly unestimated, nothing to compare with).
+  - id: plan
+    type: plan-check             # steps/plan-check
+    items: "{{ steps.query.output }}"
+    capacity_points: "{{ inputs.capacity }}"
+    velocity_history: "{{ inputs.velocity }}"
+    sprint_goal: "{{ inputs.goal }}"
+    fail_on: high

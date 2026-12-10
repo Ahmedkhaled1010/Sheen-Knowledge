@@ -1,0 +1,6 @@
+step:
+  type_key: wip-check
+  name: WIP Check
+  version: 0.1.0
+  author: Sheen
+  description: Checks work in progress against team and per-person limits and finds in-progress items with no owner.

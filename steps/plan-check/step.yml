@@ -1,0 +1,6 @@
+step:
+  type_key: plan-check
+  name: Sprint Plan Check
+  version: 0.1.0
+  author: Sheen
+  description: Compares a sprint commitment with capacity and recent velocity and flags unestimated or oversized items and a missing sprint goal. It informs the team; it never approves a plan.

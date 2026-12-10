@@ -1,0 +1,28 @@
+schema_version: "1.0"
+workflow:
+  id: retrospective
+  name: Retrospective action check
+  version: "0.1.0"
+
+inputs:
+  actions:
+    type: string
+    default: "docs/retro/actions.md"
+    prompt: "Markdown file with this retro's actions (template: docs/scrum/retro-actions-template.md)"
+  previous:
+    type: string
+    default: ""
+    prompt: "Optional: the previous retro's actions file, to find actions still open"
+  today:
+    type: string
+    default: ""
+    prompt: "Optional date YYYY-MM-DD (empty = today, UTC)"
+
+steps:
+  # No Azure DevOps access needed. An open action nobody owns will not happen, so that stops the run.
+  - id: actions
+    type: retro-actions          # steps/retro-actions
+    file: "{{ inputs.actions }}"
+    previous: "{{ inputs.previous }}"
+    today: "{{ inputs.today }}"
+    fail_on_unowned: true

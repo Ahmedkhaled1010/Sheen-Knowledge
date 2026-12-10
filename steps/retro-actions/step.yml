@@ -1,0 +1,6 @@
+step:
+  type_key: retro-actions
+  name: Retro Actions
+  version: 0.1.0
+  author: Sheen
+  description: "Tracks retrospective action items from a Markdown list: open, done, overdue, unowned, undated, and actions still open from the previous retro."

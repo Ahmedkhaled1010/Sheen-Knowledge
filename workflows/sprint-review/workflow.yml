@@ -1,0 +1,48 @@
+schema_version: "1.0"
+workflow:
+  id: sprint-review
+  name: Sprint review report
+  version: "0.1.0"
+
+inputs:
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  iteration:
+    type: string
+    required: true
+    prompt: "Iteration path of the sprint, for example MyProject\\Sprint 12 (no single quotes)"
+  name:
+    type: string
+    default: "sprint"
+    prompt: "Sprint name for the report title"
+  out:
+    type: string
+    default: ""
+    prompt: "Folder for the report, OUTSIDE the project (empty = Documents\\Sheen-Sprint-Reports)"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  # Read-only. Needs AZURE_DEVOPS_PAT with the vso.work scope. See docs/product/ado-token-setup.md.
+  - id: query
+    type: ado-query              # steps/ado-query
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "SELECT [System.Id] FROM WorkItems WHERE [System.IterationPath] = '{{ inputs.iteration }}' AND [System.State] <> 'Removed' ORDER BY [System.Id]"
+
+  # State at query time only. Write the report for the review meeting.
+  - id: report
+    type: sprint-report          # steps/sprint-report
+    items: "{{ steps.query.output }}"
+    name: "{{ inputs.name }}"
+    out: "{{ inputs.out }}"
+    write_report: true
