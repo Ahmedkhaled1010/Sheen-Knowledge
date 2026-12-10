@@ -1,0 +1,6 @@
+step:
+  type_key: release-record
+  name: Release Record
+  version: 0.1.0
+  author: Sheen
+  description: "Keeps a tamper-evident record of the stages a release has passed. Commands: init, record, check, show. Check refuses a release unless every stage passed and no code changed since."

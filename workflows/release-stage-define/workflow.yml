@@ -1,0 +1,46 @@
+schema_version: "1.0"
+workflow:
+  id: release-stage-define
+  name: Release stage - define (product owner)
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0 (items are tagged release-<version>)"
+  organization:
+    type: string
+    required: true
+    prompt: "Azure DevOps organization name"
+  project:
+    type: string
+    required: true
+    prompt: "Azure DevOps project name"
+  base_url:
+    type: string
+    default: ""
+    prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+
+steps:
+  # Read-only. Needs AZURE_DEVOPS_PAT with the vso.work scope. See docs/product/ado-token-setup.md.
+  - id: query
+    type: ado-query              # steps/ado-query
+    organization: "{{ inputs.organization }}"
+    project: "{{ inputs.project }}"
+    base_url: "{{ inputs.base_url }}"
+    wiql: "SELECT [System.Id] FROM WorkItems WHERE [System.Tags] CONTAINS 'release-{{ inputs.version }}' ORDER BY [System.Id]"
+
+  # Every story in the release has a title and acceptance criteria. Stops on high findings.
+  - id: ready
+    type: story-lint             # steps/story-lint
+    items: "{{ steps.query.output }}"
+    fail_on: high
+
+  # Recorded only if the two steps above passed.
+  - id: record
+    type: release-record         # steps/release-record
+    action: record
+    version: "{{ inputs.version }}"
+    stage: define
+    summary: "{{ steps.ready.output.summary }}"

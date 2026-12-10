@@ -1,0 +1,34 @@
+schema_version: "1.0"
+workflow:
+  id: release-approve
+  name: Release - check and approve
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+
+steps:
+  # Fails unless every stage passed, nothing was edited, evidence still matches, and no code changed after the code-tied stages.
+  - id: check
+    type: release-record         # steps/release-record
+    action: check
+    version: "{{ inputs.version }}"
+
+  # A person decides. Reject, or no answer, aborts. Run this in an interactive terminal.
+  - id: approve
+    type: gate                   # built-in human review
+    message: "Release {{ inputs.version }}: {{ steps.check.output.summary }}. Approve the release?"
+    show_file: "{{ steps.check.output.record }}"
+    options: [approve, reject]
+    on_reject: abort
+
+  # The approval is a recorded choice (who ran it and when), not a signature.
+  - id: record
+    type: release-record         # steps/release-record
+    action: record
+    version: "{{ inputs.version }}"
+    stage: approval
+    summary: "approved at the release-approve gate"

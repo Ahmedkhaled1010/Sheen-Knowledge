@@ -1,0 +1,56 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-release
+  name: Sheen Release
+  version: 0.1.0
+  role: release
+  description: "Idea-to-release train: a tamper-evident release record, one workflow per stage across product owner, developers and QC, and a final check and approval."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  tools:
+    - git
+    - python
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+# The stage workflows call workflows from the bundles below, so those must be installed.
+provides:
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+    - id: sheen-dev
+      version: 0.1.0
+    - id: sheen-qc
+      version: 0.1.0
+    - id: sheen-product-owner
+      version: 0.1.0
+  workflows:
+    - id: release-init
+      version: 0.1.0
+    - id: release-stage-define
+      version: 0.1.0
+    - id: release-stage-build
+      version: 0.1.0
+    - id: release-stage-verify
+      version: 0.1.0
+    - id: release-stage-secure
+      version: 0.1.0
+    - id: release-stage-package
+      version: 0.1.0
+    - id: release-approve
+      version: 0.1.0
+    - id: release-status
+      version: 0.1.0
+  steps:
+    - id: release-record
+      version: 0.1.0
+
+tags:
+  - release
+  - governance

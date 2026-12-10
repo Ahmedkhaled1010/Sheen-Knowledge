@@ -172,6 +172,15 @@
                                                        "__init__.py":  "37f6887e43adbf70fe78bcdcb6a61d57fd31e5030501e91969f3d6162d8f62d9"
                                                    }
                                     },
+                  "release-record":  {
+                                         "version":  "0.1.0",
+                                         "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/release-record/step.yml",
+                                         "init_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/release-record/__init__.py",
+                                         "sha256":  {
+                                                        "step.yml":  "7f577a4ce4d37ca13c40f37ea9fa4c73650b5ad99a910b7c458fb6bf7effb16c",
+                                                        "__init__.py":  "e78402a04e5fb2bbb01f98f4366810b451af75c8ed490aa1d63f6287c592bd4b"
+                                                    }
+                                     },
                   "report-lint":  {
                                       "version":  "0.1.0",
                                       "step_yml_url":  "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/steps/report-lint/step.yml",

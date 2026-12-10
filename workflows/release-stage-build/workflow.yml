@@ -1,0 +1,26 @@
+schema_version: "1.0"
+workflow:
+  id: release-stage-build
+  name: Release stage - build (developers)
+  version: "0.1.0"
+
+inputs:
+  version:
+    type: string
+    required: true
+    prompt: "Release version, for example 1.4.0"
+
+steps:
+  # Runs the installed pr-gate workflow: build, test, lint, secrets, quality gate. If it fails, this run stops and nothing is recorded.
+  - id: gate
+    type: workflow               # calls the installed workflow pr-gate
+    workflow: pr-gate
+    input: {}
+
+  # Tied to the code: the record keeps the commit this ran on. Commit before running, or the check will reject it.
+  - id: record
+    type: release-record         # steps/release-record
+    action: record
+    version: "{{ inputs.version }}"
+    stage: build
+    summary: "pr-gate passed (build, test, lint, secrets scan, quality gate)"
