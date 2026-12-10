@@ -1,0 +1,12 @@
+schema_version: "1.0"
+workflow:
+  id: onboarding
+  name: Sheen onboarding check
+  version: "0.1.0"
+
+steps:
+  - id: tools
+    type: env-check          # custom step: steps/env-check
+    required: [git, python, claude, specify]
+    optional: [node, npm, ocr, uv, dotnet, java, mvn, gradle, ng]
+    fail_on_missing: true

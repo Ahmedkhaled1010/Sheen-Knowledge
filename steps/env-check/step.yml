@@ -1,0 +1,6 @@
+step:
+  type_key: env-check
+  name: Environment Check
+  version: 0.1.0
+  author: Sheen
+  description: Report-only check that the tools a Sheen workflow needs are installed on this machine.

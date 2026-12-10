@@ -1,0 +1,6 @@
+step:
+  type_key: secrets-scan
+  name: Secrets Scan
+  version: 0.1.0
+  author: Sheen
+  description: Report-only scan of tracked files for exposed secrets (keys, tokens, passwords). Reports file, line and type only, never the value.

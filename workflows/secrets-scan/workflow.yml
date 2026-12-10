@@ -1,0 +1,12 @@
+schema_version: "1.0"
+workflow:
+  id: secrets-scan
+  name: Secrets scan
+  version: "0.1.0"
+
+steps:
+  - id: scan
+    type: secrets-scan       # custom step: steps/secrets-scan
+    fail_on_findings: true
+    exclude:
+      - "tools/security-review/**"   # vendored third-party package and its fixtures

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  One-command setup for the Sheen Knowledge bundle (code-review + security-review steps).
+  One-command setup for the Sheen Knowledge bundle (code-review, security-review, secrets-scan, env-check steps).
 
 .DESCRIPTION
   Safe to re-run: anything already done is skipped.
@@ -14,7 +14,7 @@
   4. Signed vulnerability database, per member: creates YOUR signing key
      (you choose the passphrase) and downloads/signs the OSV data
      (NuGet + npm, a few hundred MB, internet needed). Skip with -SkipDatabase.
-  5. Installs the security-review step.
+  5. Installs the security-review, secrets-scan and env-check steps.
 
   Never stored: your passphrase. It is held in memory for this run only.
   Keep tools\security-review\data\ private (git-ignored): it holds your signing key.
@@ -277,18 +277,18 @@ if ($SkipLaya) {
 }
 
 # ---------------------------------------------------------------- 5. step install
-Write-Host "`n== 5. security-review step =="
+Write-Host "`n== 5. Workflow steps (security-review, secrets-scan, env-check) =="
 Push-Location $repoRoot
 try {
     $stepList = (& specify workflow step list 2>&1) -join "`n"
-    $has = $stepList -match 'security-review'
-    if ($has -and -not $Force) { Write-Ok "security-review step already installed" }
-    else {
-        $a = @('workflow', 'step', 'add', 'security-review', '--dev', 'steps\security-review')
+    foreach ($name in @('security-review', 'secrets-scan', 'env-check')) {
+        $has = $stepList -match "(?<![\w-])$([regex]::Escape($name))(?![\w-])"
+        if ($has -and -not $Force) { Write-Ok "$name step already installed"; continue }
+        $a = @('workflow', 'step', 'add', $name, '--dev', "steps\$name")
         if ($has) { $a += '--force' }
         Write-Do "specify $($a -join ' ')"
         & specify @a
-        if ($LASTEXITCODE -eq 0) { Write-Ok "security-review step installed" } else { Write-Bad "security-review step install failed." }
+        if ($LASTEXITCODE -eq 0) { Write-Ok "$name step installed" } else { Write-Bad "$name step install failed." }
     }
 } finally { Pop-Location }
 
