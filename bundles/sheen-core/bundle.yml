@@ -1,0 +1,54 @@
+schema_version: "1.0"
+
+bundle:
+  id: sheen-core
+  name: Sheen Core
+  version: 0.1.0
+  role: everyone
+  description: Shared base for every Sheen role bundle: code review, security review, secrets scan and onboarding check.
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  # scripts/setup.ps1 installs or verifies these.
+  tools:
+    - git
+    - python
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+#
+# Not listed yet (see bundles/sheen-core/README.md):
+# - decision step: third-party, its catalog source is not known here, and it needs a local Laya server
+# - company conventions extension, decision-log workflow: not built
+provides:
+  extensions:
+    - id: security-review
+      version: 2.0.0
+  workflows:
+    - id: onboarding
+      version: 0.1.0
+    - id: secrets-scan
+      version: 0.1.0
+    - id: code-review
+      version: 1.0.0
+    - id: security-review
+      version: 0.1.0
+  steps:
+    - id: env-check
+      version: 0.1.0
+    - id: secrets-scan
+      version: 0.1.0
+    - id: code-review
+      version: 0.1.0
+    - id: security-review
+      version: 0.1.0
+
+tags:
+  - core
+  - quality
+  - security
+  - onboarding
