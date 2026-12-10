@@ -1,0 +1,6 @@
+step:
+  type_key: testplan-lint
+  name: Test Plan Lint
+  version: 0.1.0
+  author: Sheen
+  description: "Checks a structured test plan: required sections, measurable exit criteria, complete test cases, and traceability from every acceptance criterion to at least one test case. Outputs a coverage matrix."

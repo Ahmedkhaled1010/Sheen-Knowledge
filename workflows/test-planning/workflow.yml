@@ -1,0 +1,33 @@
+schema_version: "1.0"
+workflow:
+  id: test-planning
+  name: Test planning
+  version: "0.1.0"
+
+inputs:
+  plan:
+    type: string
+    default: "docs/qc/test-plan.md"
+    prompt: "Path to the test plan (template: docs/qc/structured-test-plan-template.md)"
+  criteria:
+    type: string
+    default: "docs/acceptance-criteria.md"
+    prompt: "Path to the acceptance criteria file (lines like '- AC-1: ...')"
+
+steps:
+  # Required sections, measurable exit criteria, complete test cases, and proof that every
+  # acceptance criterion is covered by at least one test case. Stops on high findings.
+  - id: lint
+    type: testplan-lint          # steps/testplan-lint
+    plan: "{{ inputs.plan }}"
+    criteria: "{{ inputs.criteria }}"
+    fail_on: high
+
+  # A person approves the plan before testing starts. Reject, or no answer, aborts.
+  # Run this in an interactive terminal.
+  - id: approve
+    type: gate                   # built-in human review
+    message: "Approve this test plan? {{ steps.lint.output.summary }}"
+    show_file: "{{ inputs.plan }}"
+    options: [approve, reject]
+    on_reject: abort

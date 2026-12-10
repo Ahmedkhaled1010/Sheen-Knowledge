@@ -1,0 +1,28 @@
+schema_version: "1.0"
+workflow:
+  id: test-execution-status
+  name: Test execution status
+  version: "0.1.0"
+
+inputs:
+  plan:
+    type: string
+    default: "docs/qc/test-plan.md"
+    prompt: "Path to the test plan"
+  manual:
+    type: string
+    default: ""
+    prompt: "Optional manual results JSON keyed by case id (template: docs/qc/manual-results-template.json)"
+
+steps:
+  # Run your tests first so fresh result files exist. Planned cases with no result count as NOT RUN, never passed.
+  # The exit rules below should mirror the plan's Exit criteria section: edit them if your plan says something else.
+  - id: status
+    type: testplan-status        # steps/testplan-status
+    plan: "{{ inputs.plan }}"
+    manual: "{{ inputs.manual }}"
+    results: ["**/TEST-*.xml", "**/*.trx"]
+    require_pass_priorities: [P1]
+    min_pass_percent: 95
+    max_failed: 0
+    fail_if_not_ready: true
