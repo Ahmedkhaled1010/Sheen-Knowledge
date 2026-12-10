@@ -1,0 +1,47 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-dev
+  name: Sheen Dev
+  version: 0.1.0
+  role: developer
+  description: "Developer bundle for .NET, Java (Maven and Gradle) and Angular: stack detection, build and test, quality gate and PR gate."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  # scripts/setup.ps1 (Sheen tooling) and scripts/setup-dev.ps1 (toolchains) install or verify these.
+  tools:
+    - git
+    - python
+    - claude
+    - dotnet
+    - java
+    - node
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+provides:
+  # Everything in sheen-core comes along (a bundle reference resolves through the bundle catalog stack).
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+  workflows:
+    - id: pr-gate
+      version: 0.1.0
+  steps:
+    - id: detect-stack
+      version: 0.1.0
+    - id: build-test
+      version: 0.1.0
+    - id: quality-gate
+      version: 0.1.0
+
+tags:
+  - developer
+  - dotnet
+  - java
+  - angular
+  - quality

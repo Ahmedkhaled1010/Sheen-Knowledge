@@ -1,0 +1,6 @@
+step:
+  type_key: detect-stack
+  name: Detect Stack
+  version: 0.1.0
+  author: Sheen
+  description: Report-only detection of .NET, Maven, Gradle and Angular projects in a folder. Unsupported Node projects are reported, never silently skipped.

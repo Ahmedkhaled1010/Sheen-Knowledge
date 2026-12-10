@@ -1,0 +1,6 @@
+step:
+  type_key: build-test
+  name: Build and Test
+  version: 0.1.0
+  author: Sheen
+  description: Builds, tests and optionally lints .NET, Maven, Gradle and Angular projects with one output contract (status, passed, failed, skipped, coverage). Never reports unrun tests as passed.

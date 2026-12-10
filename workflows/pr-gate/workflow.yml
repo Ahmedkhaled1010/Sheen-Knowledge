@@ -1,0 +1,32 @@
+schema_version: "1.0"
+workflow:
+  id: pr-gate
+  name: Pull request gate
+  version: "0.1.0"
+
+steps:
+  - id: detect
+    type: detect-stack            # steps/detect-stack
+    fail_if_none: true
+
+  - id: build
+    type: build-test              # steps/build-test
+    projects: "{{ steps.detect.output.projects }}"
+    checks: [build, test, lint]
+    fail_on_failure: false        # the gate below decides, with one combined report
+
+  - id: secrets
+    type: secrets-scan            # steps/secrets-scan
+    fail_on_findings: false       # the gate below decides
+
+  - id: gate
+    type: quality-gate            # steps/quality-gate
+    tests: "{{ steps.build.output }}"
+    secrets: "{{ steps.secrets.output }}"
+    rules:
+      fail_on_test_failure: true
+      fail_on_no_tests: true
+      min_coverage: 70
+      coverage_unknown: fail
+      fail_on_lint_errors: true
+      fail_on_high_findings: true

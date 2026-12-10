@@ -1,0 +1,6 @@
+step:
+  type_key: quality-gate
+  name: Quality Gate
+  version: 0.1.0
+  author: Sheen
+  description: Fails a workflow when tests fail or are missing, coverage is below a limit, lint has errors, or High-severity findings exist. Never passes on missing evidence.
