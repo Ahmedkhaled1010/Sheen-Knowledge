@@ -1,0 +1,6 @@
+step:
+  type_key: defect-report
+  name: Defect Report
+  version: 0.1.0
+  author: Sheen
+  description: Builds a QC report that separates confirmed defects, risks and suggestions from acceptance, flaky-check and build-test outputs. Writes Markdown outside the project.

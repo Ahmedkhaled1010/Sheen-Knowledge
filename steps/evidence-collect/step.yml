@@ -1,0 +1,6 @@
+step:
+  type_key: evidence-collect
+  name: Evidence Collector
+  version: 0.1.0
+  author: Sheen
+  description: Copies test and coverage result files into a dated evidence folder outside the project, with a SHA-256 manifest and git commit information.

@@ -1,0 +1,28 @@
+schema_version: "1.0"
+workflow:
+  id: regression-run
+  name: Regression run
+  version: "0.1.0"
+
+steps:
+  - id: detect
+    type: detect-stack           # steps/detect-stack
+    fail_if_none: true
+
+  - id: build
+    type: build-test             # steps/build-test
+    projects: "{{ steps.detect.output.projects }}"
+    checks: [build, test]
+    fail_on_failure: false       # the report below records it first, then decides
+
+  - id: evidence
+    type: evidence-collect       # steps/evidence-collect
+    include: ["**/TEST-*.xml", "**/*.trx"]
+    data:
+      build-test-output: "{{ steps.build.output }}"
+
+  - id: report
+    type: defect-report          # steps/defect-report
+    title: "Regression run"
+    tests: "{{ steps.build.output }}"
+    fail_on_risks: true          # failing, missing or unrun tests stop the run

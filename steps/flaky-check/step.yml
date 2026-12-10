@@ -1,0 +1,6 @@
+step:
+  type_key: flaky-check
+  name: Flaky Test Check
+  version: 0.1.0
+  author: Sheen
+  description: Runs a test command several times and reports tests whose outcome changes between runs, and failures that reproduce every time.

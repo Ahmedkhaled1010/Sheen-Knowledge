@@ -1,0 +1,54 @@
+schema_version: "1.1"
+
+bundle:
+  id: sheen-qc
+  name: Sheen QC
+  version: 0.1.0
+  role: qc
+  description: "QC bundle: acceptance verification, evidence collection, flaky-test detection, defect reporting, regression runs and release sign-off."
+  author: Sheen
+  license: UNLICENSED
+
+requires:
+  speckit_version: ">=1.4.5"
+  # Warning-only in Spec Kit: nothing here is installed or checked by the bundle.
+  tools:
+    - git
+    - python
+    - claude
+
+# Components resolve through catalogs or installed components, not from local folders.
+# Steps need the Sheen step catalog (catalog/steps.json; regenerate with scripts/build-step-catalog.ps1).
+# Not built yet: a test-planning workflow (the templates in docs/qc/ cover the manual part).
+provides:
+  bundles:
+    - id: sheen-core
+      version: 0.1.0
+  workflows:
+    - id: acceptance-verification
+      version: 0.1.0
+    - id: regression-run
+      version: 0.1.0
+    - id: release-signoff
+      version: 0.1.0
+  steps:
+    - id: acceptance-check
+      version: 0.1.0
+    - id: evidence-collect
+      version: 0.1.0
+    - id: flaky-check
+      version: 0.1.0
+    - id: defect-report
+      version: 0.1.0
+    # Used by regression-run and release-signoff (from sheen-dev). Install sheen-dev's steps as well.
+    - id: detect-stack
+      version: 0.1.0
+    - id: build-test
+      version: 0.1.0
+    - id: quality-gate
+      version: 0.1.0
+
+tags:
+  - qc
+  - testing
+  - quality

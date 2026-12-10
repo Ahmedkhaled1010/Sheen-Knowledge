@@ -1,0 +1,65 @@
+schema_version: "1.0"
+workflow:
+  id: release-signoff
+  name: Release sign-off
+  version: "0.1.0"
+
+inputs:
+  criteria:
+    type: string
+    default: "docs/acceptance-criteria.md"
+    prompt: "Path to the acceptance criteria file (lines like '- AC-1: ...')"
+  manual:
+    type: string
+    default: ""
+    prompt: "Optional path to a manual results JSON file"
+
+steps:
+  - id: detect
+    type: detect-stack           # steps/detect-stack
+    fail_if_none: true
+
+  - id: build
+    type: build-test             # steps/build-test
+    projects: "{{ steps.detect.output.projects }}"
+    checks: [build, test, lint]
+    fail_on_failure: false
+
+  - id: secrets
+    type: secrets-scan           # steps/secrets-scan
+    fail_on_findings: false
+
+  - id: accept
+    type: acceptance-check       # steps/acceptance-check
+    criteria: "{{ inputs.criteria }}"
+    manual: "{{ inputs.manual }}"
+    results: ["**/TEST-*.xml", "**/*.trx"]
+    fail_on_failed: false        # the report and the human review below decide
+    fail_on_uncovered: false
+
+  # Evidence and the report are written BEFORE any gate can stop the run, so a blocked release keeps its record.
+  - id: evidence
+    type: evidence-collect       # steps/evidence-collect
+    include: ["**/TEST-*.xml", "**/*.trx"]
+    data:
+      build-test-output: "{{ steps.build.output }}"
+      acceptance-output: "{{ steps.accept.output }}"
+
+  - id: report
+    type: defect-report          # steps/defect-report
+    title: "Release sign-off"
+    acceptance: "{{ steps.accept.output }}"
+    tests: "{{ steps.build.output }}"
+    fail_on_confirmed_defects: true
+
+  - id: gate
+    type: quality-gate           # steps/quality-gate
+    tests: "{{ steps.build.output }}"
+    secrets: "{{ steps.secrets.output }}"
+
+  - id: signoff
+    type: gate                   # built-in human review
+    message: "Review the QC report (risks and suggestions are listed there) and approve or reject the release."
+    show_file: "{{ steps.report.output.report_path }}"
+    options: [approve, reject]
+    on_reject: abort
