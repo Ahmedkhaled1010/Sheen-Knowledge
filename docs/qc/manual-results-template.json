@@ -1,0 +1,8 @@
+{
+  "AC-3": {
+    "result": "pass",
+    "by": "Tester name",
+    "date": "2026-12-01",
+    "evidence": "relative/path/to/screenshot-or-log.png"
+  }
+}

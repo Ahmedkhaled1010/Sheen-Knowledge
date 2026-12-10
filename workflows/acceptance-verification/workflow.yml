@@ -1,0 +1,24 @@
+schema_version: "1.0"
+workflow:
+  id: acceptance-verification
+  name: Acceptance verification
+  version: "0.1.0"
+
+inputs:
+  criteria:
+    type: string
+    default: "docs/acceptance-criteria.md"
+    prompt: "Path to the acceptance criteria file (lines like '- AC-1: ...')"
+  manual:
+    type: string
+    default: ""
+    prompt: "Optional path to a manual results JSON file"
+
+steps:
+  - id: accept
+    type: acceptance-check       # steps/acceptance-check
+    criteria: "{{ inputs.criteria }}"
+    manual: "{{ inputs.manual }}"
+    results: ["**/TEST-*.xml", "**/*.trx"]
+    fail_on_failed: true
+    fail_on_uncovered: true

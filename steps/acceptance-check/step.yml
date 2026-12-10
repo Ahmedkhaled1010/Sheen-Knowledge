@@ -1,0 +1,6 @@
+step:
+  type_key: acceptance-check
+  name: Acceptance Check
+  version: 0.1.0
+  author: Sheen
+  description: Maps acceptance criteria to test results and manual evidence. Every criterion ends verified, failed, not_run, not_covered or manual_incomplete; nothing is assumed to pass.
