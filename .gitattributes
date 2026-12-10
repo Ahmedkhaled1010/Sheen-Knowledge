@@ -1,0 +1,7 @@
+# The security-review package is verified against SHA-256 hashes (MANIFEST.sha256).
+# Never convert line endings, or the hashes will not match after checkout.
+tools/security-review/** -text
+
+# Workflow steps are published through catalog\steps.json with per-file SHA-256.
+# Keep LF everywhere so the hashes match what GitHub serves.
+steps/** text eol=lf

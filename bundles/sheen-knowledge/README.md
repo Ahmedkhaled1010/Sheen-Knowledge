@@ -2,48 +2,73 @@
 
 Reusable engineering workflows and custom workflow steps.
 
-## Setup for the `code-review` step (once per machine)
+## Quick setup (once per machine)
 
-The `code-review` step runs Alibaba Open Code Review (OCR) in delegation mode
-through Claude Code, using your own Claude account. No OCR API key is needed.
-
-**Install yourself first** (the script does not install these):
-
-- git 2.41 or later
-- Node.js (provides npm)
-- Claude Code, signed in
-- Spec Kit (`specify` CLI)
-
-**Then run one command from the repo root:**
+From the repo root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup-code-review.ps1
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-The script skips anything already installed, and installs:
+It is safe to re-run; finished parts are skipped. It will:
 
-| What | How |
-|---|---|
-| `ocr` CLI | `npm install -g @alibaba-group/open-code-review` |
-| Claude Code plugin | `open-code-review@open-code-review` |
-| The step | `specify workflow step add code-review --dev steps\code-review` |
+1. Check git 2.41+, Node.js and Python 3.10+, and offer to install missing ones with `winget` (use `-Yes` to skip the questions).
+2. Set up **code-review**: `ocr` CLI, the Claude Code plugin `open-code-review@open-code-review`, and the step.
+3. Set up **security-review**: `pip install cryptography`, verify the package in `tools\security-review` against its SHA-256 manifest, and write its config.
+4. Create **your own** signing key and signed vulnerability database (OSV, NuGet + npm; internet needed, a few hundred MB). You choose the passphrase; it is never stored. Skip with `-SkipDatabase`.
+5. Install **Laya**, the local server the `decision` step needs, into `%USERPROFILE%\laya` (outside the repo; about 1-1.5 GB now plus about 0.8 GB of models on first start). Skip with `-SkipLaya`; change the folder with `-LayaHome`.
+6. Install the `security-review` step and run a final preflight.
 
-The read-only permissions the review needs are already in the repo's
-`.claude/settings.json`, so nothing to add there.
+**Before using the `decision` step**, start Laya in its own PowerShell window and keep it open:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-laya.ps1
+```
+
+The first start downloads the model. Use `-Offline` afterwards. Check with `Invoke-RestMethod http://127.0.0.1:8000/health`. Setup does not start the server; it only installs it.
+
+**You must still have yourself:** Claude Code (signed in with your own account) and Spec Kit (`specify`). The script reports them if missing but does not install them.
+
+Refresh the vulnerability database any time (manual by design): `scripts\setup.ps1 -UpdateDatabase`.
 
 Check it worked:
 
 ```powershell
-specify workflow step list     # code-review must appear
+specify workflow step list     # code-review and security-review must appear
 ocr --version
 ```
 
-Run the review workflow (reviews `master...HEAD`):
+## Spec Kit bundle + step catalog (optional, unverified)
 
-```powershell
-specify workflow run workflows\code-review\workflow.yml
-```
+`bundle.yml` now lists the components under `provides:` (extension `security-review`,
+workflows and steps `code-review` and `security-review`). Per the Spec Kit docs a bundle
+is a manifest only: it cannot carry code, and custom steps resolve only through a **step
+catalog**, not from the `steps\` folder. So:
 
-After changing the step code, re-run the script with `-Force`.
+- `catalog\steps.json` is the step catalog. Regenerate it after ANY change to a step:
+  `scripts\build-step-catalog.ps1` (per-file SHA-256; bump the step version too). It is
+  only a file until it is pushed and served over HTTPS.
+- `scripts\setup.ps1 -UseBundle` registers that catalog and runs `specify bundle install`.
+  The `--dev` step installs still run afterwards as a fallback.
+- Bundle install does not run scripts, so `setup.ps1` is still needed for tooling
+  (ocr, plugin, security package, signing key).
 
-**Privacy:** code diffs are sent to Anthropic through your Claude account.
+Not verified: the exact catalog/bundle command behavior (`specify` is not installed where this was
+written), how workflows and the extension resolve without catalogs, and whether a raw GitHub URL is
+accepted as a catalog URL. Run `specify bundle validate --path bundles\sheen-knowledge` first.
+
+## Workflows
+
+| Workflow | Step | Notes |
+|---|---|---|
+| `workflows\code-review` | `code-review` | AI review of `master...HEAD` with Open Code Review, report only |
+| `workflows\security-review` | `security-review` | Dependency CVE scan (NuGet, npm). Pilot. See `steps\security-review\README.md` |
+
+Run, for example: `specify workflow run workflows\code-review\workflow.yml` (check the syntax against your Spec Kit version).
+
+## Things to know
+
+- **security-review is a pilot.** The package is a release candidate and says it is not production ready: engine provenance is unverified, database updates are manual, only NuGet and npm are scanned, Windows only. Details: `tools\security-review\KNOWN-LIMITATIONS.md`.
+- **Keep `tools\security-review\data\` private.** It holds your signing key and is git-ignored. Do not copy it to other machines.
+- **Do not edit files under `tools\security-review`.** `.gitattributes` keeps bytes unchanged so the hash check passes; any change makes `install.py` report a mismatch.
+- **Privacy:** code-review diffs (and security-review source review, if enabled) are sent to Anthropic through your own Claude account.

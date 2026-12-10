@@ -1,0 +1,6 @@
+step:
+  type_key: security-review
+  name: Security Review + CVE (pilot)
+  version: 0.1.0
+  author: Sheen
+  description: Read-only dependency CVE scan (NuGet, npm) with optional AI source review, using the Security Review + CVE 1.0.0-rc1 package in tools/security-review. Pilot, not production ready.

@@ -6,3 +6,13 @@ Thumbs.db
 # Decision step: machine-local overrides and workflow run output
 .specify/decision/local.yml
 .specify/workflows/runs/
+
+# security-review package (tools/security-review)
+# Keep its fixture logs: they are listed in the package's MANIFEST.sha256
+!tools/security-review/**/*.log
+# Per-member generated files: signing keys, trust file, signed database store, machine config
+tools/security-review/data/
+tools/security-review/config/engine.combined.json
+tools/security-review/config/snapshot-store.json
+__pycache__/
+*.pyc

@@ -1,0 +1,10 @@
+schema_version: "1.0"
+workflow:
+  id: security-review
+  name: Security Review + CVE (pilot)
+  version: "0.1.0"
+
+steps:
+  - id: sec
+    type: security-review    # custom step: steps/security-review
+    timeout: 3600
