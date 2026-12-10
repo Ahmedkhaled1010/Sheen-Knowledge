@@ -29,6 +29,25 @@ specify workflow step list     # code-review and security-review must appear
 ocr --version
 ```
 
+## Spec Kit bundle + step catalog (optional, unverified)
+
+`bundle.yml` now lists the components under `provides:` (extension `security-review`,
+workflows and steps `code-review` and `security-review`). Per the Spec Kit docs a bundle
+is a manifest only: it cannot carry code, and custom steps resolve only through a **step
+catalog**, not from the `steps\` folder. So:
+
+- `catalog\steps.json` is the step catalog. Regenerate it after ANY change to a step:
+  `scripts\build-step-catalog.ps1` (per-file SHA-256; bump the step version too). It is
+  only a file until it is pushed and served over HTTPS.
+- `scripts\setup.ps1 -UseBundle` registers that catalog and runs `specify bundle install`.
+  The `--dev` step installs still run afterwards as a fallback.
+- Bundle install does not run scripts, so `setup.ps1` is still needed for tooling
+  (ocr, plugin, security package, signing key).
+
+Not verified: the exact catalog/bundle command behavior (`specify` is not installed where this was
+written), how workflows and the extension resolve without catalogs, and whether a raw GitHub URL is
+accepted as a catalog URL. Run `specify bundle validate --path bundles\sheen-knowledge` first.
+
 ## Workflows
 
 | Workflow | Step | Notes |

@@ -23,6 +23,11 @@
 .PARAMETER SkipDatabase   Skip step 4 (dependency scan will report NOT_ASSESSED until done).
 .PARAMETER UpdateDatabase Only refresh the vulnerability database (asks for your passphrase).
 .PARAMETER Force          Reinstall the workflow steps.
+.PARAMETER UseBundle      Also register the Sheen step catalog and run `specify bundle install` for
+                          bundles\sheen-knowledge. UNVERIFIED against a real Spec Kit install; bundle
+                          install is not transactional. The --dev installs below still run afterwards
+                          as the fallback, so steps end up installed either way.
+.PARAMETER StepCatalogUrl HTTPS URL of catalog\steps.json (only used with -UseBundle).
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
@@ -32,7 +37,9 @@ param(
     [switch]$Yes,
     [switch]$SkipDatabase,
     [switch]$UpdateDatabase,
-    [switch]$Force
+    [switch]$Force,
+    [switch]$UseBundle,
+    [string]$StepCatalogUrl = 'https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/catalog/steps.json'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -129,6 +136,29 @@ if (Test-Cmd specify) { Write-Ok "specify (Spec Kit)" } else { Write-Bad "specif
 if ($problems.Count -gt 0) {
     Write-Host "`nFix the items above (open a NEW terminal if something was just installed), then run this script again." -ForegroundColor Yellow
     exit 1
+}
+
+# ---------------------------------------------------------------- 1b. Spec Kit bundle (optional)
+if ($UseBundle) {
+    Write-Host "`n== 1b. Spec Kit bundle (-UseBundle) =="
+    $bundleDir = Join-Path $repoRoot 'bundles\sheen-knowledge'
+    Push-Location $repoRoot
+    try {
+        # NOTE: per the Spec Kit docs a project-level step-catalogs.yml replaces the default step
+        # catalogs rather than adding to them. Check `specify workflow step catalog list` afterwards.
+        Write-Do "specify workflow step catalog add $StepCatalogUrl --name sheen"
+        & specify workflow step catalog add $StepCatalogUrl --name sheen
+        if ($LASTEXITCODE -ne 0) { Write-Warn2 "Could not add the step catalog (it may already exist)." }
+
+        Write-Do "specify bundle validate --path bundles\sheen-knowledge"
+        & specify bundle validate --path $bundleDir
+        if ($LASTEXITCODE -ne 0) { Write-Warn2 "Bundle validation reported problems (see above)." }
+
+        Write-Do "specify bundle install bundles\sheen-knowledge"
+        & specify bundle install $bundleDir
+        if ($LASTEXITCODE -ne 0) { Write-Warn2 "Bundle install reported problems; continuing with the --dev fallback below." }
+        else { Write-Ok "bundle installed" }
+    } finally { Pop-Location }
 }
 
 # ---------------------------------------------------------------- 2. code-review
