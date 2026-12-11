@@ -3,7 +3,7 @@ schema_version: "1.1"
 bundle:
   id: sheen-analyst
   name: Sheen Analyst
-  version: 0.1.0
+  version: 0.1.1
   role: analyst
   description: "Analyst bundle: data profiling, personal-data scan and minimization, calculation re-check, report lint and requirements lint."
   author: Sheen
@@ -22,7 +22,7 @@ requires:
 provides:
   bundles:
     - id: sheen-core
-      version: 0.1.0
+      version: 0.1.1
   workflows:
     - id: data-analysis
       version: 0.1.0

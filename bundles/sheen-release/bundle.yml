@@ -3,7 +3,7 @@ schema_version: "1.1"
 bundle:
   id: sheen-release
   name: Sheen Release
-  version: 0.1.0
+  version: 0.1.1
   role: release
   description: "Idea-to-release train: a tamper-evident release record, one workflow per stage across product owner, developers and QC, and a final check and approval."
   author: Sheen
@@ -23,13 +23,13 @@ requires:
 provides:
   bundles:
     - id: sheen-core
-      version: 0.1.0
+      version: 0.1.1
     - id: sheen-dev
-      version: 0.1.0
+      version: 0.1.1
     - id: sheen-qc
-      version: 0.1.0
+      version: 0.2.1
     - id: sheen-product-owner
-      version: 0.1.0
+      version: 0.1.1
   workflows:
     - id: release-init
       version: 0.1.0

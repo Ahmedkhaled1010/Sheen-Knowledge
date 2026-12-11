@@ -3,7 +3,7 @@ schema_version: "1.1"
 bundle:
   id: sheen-incident
   name: Sheen Incident
-  version: 0.1.0
+  version: 0.1.1
   role: incident
   description: "Incident review: blameless post-incident report checks, timeline metrics, secret and personal-data scans, action follow-up and a human acceptance step."
   author: Sheen
@@ -22,7 +22,7 @@ requires:
 provides:
   bundles:
     - id: sheen-core
-      version: 0.1.0
+      version: 0.1.1
   workflows:
     - id: incident-review
       version: 0.1.0
