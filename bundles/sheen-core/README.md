@@ -14,7 +14,7 @@ scrum master) will include. Version 0.1.0, pilot.
 | Workflow | `onboarding` | New. Runs `env-check` (required: git, python, claude, specify). |
 | Workflow | `secrets-scan` | New. Fails if anything that looks like a secret is found. |
 | Workflow | `code-review`, `security-review` | Existing. |
-| Extension | `security-review` 2.0.0 | Existing, already in `.specify/extensions/`. |
+| Extension | `security-review` 2.0.0 | Existing, already in `.specify/extensions/`. Not part of the bundle manifest (its catalog is discovery-only); install it separately, see `scripts/setup.ps1`. |
 
 ## Setup
 

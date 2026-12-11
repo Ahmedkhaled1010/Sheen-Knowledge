@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0",
+  "bundles": {
+    "sheen-analyst": {
+      "id": "sheen-analyst",
+      "name": "Sheen Analyst",
+      "version": "0.1.0",
+      "role": "analyst",
+      "description": "Analyst bundle: data profiling, personal-data scan and minimization, calculation re-check, report lint and requirements lint.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-analyst-0.1.0.zip",
+      "sha256": "4143f8056ca777ebdee1c9a21815f1ca694e643132af703eae4c155a8bb1dbf9",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 1,
+        "workflows": 4,
+        "steps": 6
+      },
+      "tags": [
+        "analyst",
+        "data",
+        "privacy",
+        "quality"
+      ],
+      "verified": false
+    },
+    "sheen-core": {
+      "id": "sheen-core",
+      "name": "Sheen Core",
+      "version": "0.1.1",
+      "role": "everyone",
+      "description": "Shared base for every Sheen role bundle: code review, security review, secrets scan and onboarding check.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-core-0.1.1.zip",
+      "sha256": "c6e227a2328b2272cb4f0fdb7ed64d573eda4e45e597166f05558c54cb572bcf",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "workflows": 4,
+        "steps": 4
+      },
+      "tags": [
+        "core",
+        "quality",
+        "security",
+        "onboarding"
+      ],
+      "verified": false
+    },
+    "sheen-dev": {
+      "id": "sheen-dev",
+      "name": "Sheen Dev",
+      "version": "0.1.0",
+      "role": "developer",
+      "description": "Developer bundle for .NET, Java (Maven and Gradle) and Angular: stack detection, build and test, quality gate and PR gate.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-dev-0.1.0.zip",
+      "sha256": "8b35a19a84f9b219a7e6cd7c34b174d546f58b73a43e10d008418cdb93cecf48",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 1,
+        "workflows": 1,
+        "steps": 3
+      },
+      "tags": [
+        "developer",
+        "dotnet",
+        "java",
+        "angular",
+        "quality"
+      ],
+      "verified": false
+    },
+    "sheen-incident": {
+      "id": "sheen-incident",
+      "name": "Sheen Incident",
+      "version": "0.1.0",
+      "role": "incident",
+      "description": "Incident review: blameless post-incident report checks, timeline metrics, secret and personal-data scans, action follow-up and a human acceptance step.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-incident-0.1.0.zip",
+      "sha256": "37f51de4ee704e1b3bad4661c476b1cde4008a815649a48ed70211d2e7f25ff8",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 1,
+        "workflows": 2,
+        "steps": 4
+      },
+      "tags": [
+        "incident",
+        "postmortem",
+        "quality"
+      ],
+      "verified": false
+    },
+    "sheen-knowledge": {
+      "id": "sheen-knowledge",
+      "name": "Sheen Knowledge",
+      "version": "1.1.1",
+      "role": "developer",
+      "description": "Reusable engineering workflows and custom workflow steps.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-knowledge-1.1.1.zip",
+      "sha256": "6902ae445130654553dbd4b74b1fd297c3504b47574c9f296e3913bc4060afc0",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "workflows": 2,
+        "steps": 2
+      },
+      "tags": [
+        "engineering",
+        "development",
+        "automation",
+        "quality",
+        "security"
+      ],
+      "verified": false
+    },
+    "sheen-product-owner": {
+      "id": "sheen-product-owner",
+      "name": "Sheen Product Owner",
+      "version": "0.1.0",
+      "role": "product-owner",
+      "description": "Product owner bundle: Azure DevOps backlog query, story lint, prioritization, guarded work item creation, release notes and scope-change review.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-product-owner-0.1.0.zip",
+      "sha256": "0e50b658c7c26ed5eb24614f7db9aa4b989d87840db75b7fe5499f7595140fb5",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 1,
+        "workflows": 5,
+        "steps": 7
+      },
+      "tags": [
+        "product-owner",
+        "azure-devops",
+        "backlog"
+      ],
+      "verified": false
+    },
+    "sheen-qc": {
+      "id": "sheen-qc",
+      "name": "Sheen QC",
+      "version": "0.2.0",
+      "role": "qc",
+      "description": "QC bundle: test planning with traceability, test plan status, acceptance verification, evidence collection, flaky-test detection, defect reporting, regression runs and release sign-off.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-qc-0.2.0.zip",
+      "sha256": "eacf5bd5eef7fcb447f155fac7a08633ad436802fdc77e1eb9d4b2e78b6cdf7b",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 1,
+        "workflows": 5,
+        "steps": 9
+      },
+      "tags": [
+        "qc",
+        "testing",
+        "quality"
+      ],
+      "verified": false
+    },
+    "sheen-release": {
+      "id": "sheen-release",
+      "name": "Sheen Release",
+      "version": "0.1.0",
+      "role": "release",
+      "description": "Idea-to-release train: a tamper-evident release record, one workflow per stage across product owner, developers and QC, and a final check and approval.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-release-0.1.0.zip",
+      "sha256": "2b7184187633193241f24bc639214cc53223f2eb49f097d8605ebafe8310a014",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 4,
+        "workflows": 8,
+        "steps": 1
+      },
+      "tags": [
+        "release",
+        "governance"
+      ],
+      "verified": false
+    },
+    "sheen-scrum-master": {
+      "id": "sheen-scrum-master",
+      "name": "Sheen Scrum Master",
+      "version": "0.1.0",
+      "role": "scrum-master",
+      "description": "Scrum master bundle: sprint planning check, daily blocked-work and WIP check, sprint review report and retrospective action tracking.",
+      "author": "Sheen",
+      "license": "UNLICENSED",
+      "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-scrum-master-0.1.0.zip",
+      "sha256": "8f2218ffe0bc11fccdac1f59a211bda5a18ea4274929acb08abfd31f4cef0739",
+      "requires": {
+        "speckit_version": ">=1.4.5"
+      },
+      "provides": {
+        "bundles": 1,
+        "workflows": 4,
+        "steps": 7
+      },
+      "tags": [
+        "scrum-master",
+        "sprint",
+        "azure-devops"
+      ],
+      "verified": false
+    }
+  }
+}

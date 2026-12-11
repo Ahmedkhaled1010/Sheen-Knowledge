@@ -1,0 +1,269 @@
+{
+  "schema_version": "1.0",
+  "workflows": {
+    "acceptance-verification": {
+      "id": "acceptance-verification",
+      "name": "Acceptance verification",
+      "version": "0.1.0",
+      "description": "Checks that every acceptance criterion is verified by a passing test or a complete manual record.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/acceptance-verification/workflow.yml",
+      "sha256": "fc4eb37db1d9dda8250a8bfeb58fb2263ffd341fdf869bbb635183932c03bfff"
+    },
+    "backlog-refinement": {
+      "id": "backlog-refinement",
+      "name": "Backlog refinement",
+      "version": "0.1.0",
+      "description": "Finds backlog stories that are not ready and ranks them. Read-only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/backlog-refinement/workflow.yml",
+      "sha256": "5de8d5009d96f708ad37de8b468130c771ef701a51eb94a992bc01821b9e1fe0"
+    },
+    "code-review": {
+      "id": "code-review",
+      "name": "Code Review (OCR delegation)",
+      "version": "1.0.0",
+      "description": "AI review of the current branch against a base branch. Report only; nothing in your project is changed.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/code-review/workflow.yml",
+      "sha256": "99324b593dacbac96e09b206d43392b8e410c0db612f640b936c4b6ad295c19f"
+    },
+    "daily-scrum": {
+      "id": "daily-scrum",
+      "name": "Daily scrum check",
+      "version": "0.1.0",
+      "description": "A quick look at the board for the daily scrum: blocked items with their age and work in progress per person. Read-only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/daily-scrum/workflow.yml",
+      "sha256": "f82706d3c2d2feaac4d55bcf61793304380c44c0d786b694b51da930550222ad"
+    },
+    "data-analysis": {
+      "id": "data-analysis",
+      "name": "Data analysis check",
+      "version": "0.1.0",
+      "description": "Checks an analysis end to end: no personal data, usable data, figures that recompute and a report that states its assumptions.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/data-analysis/workflow.yml",
+      "sha256": "01f22426204fc6b98666be4952a70bab0bf7d3de2b7f184c2d6752a57da3e069"
+    },
+    "incident-followup": {
+      "id": "incident-followup",
+      "name": "Incident follow-up",
+      "version": "0.1.0",
+      "description": "Checks that the action items of an incident report are owned and not overdue.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/incident-followup/workflow.yml",
+      "sha256": "cc84e4a6c370d046738fbb0c0725d23898ed032dbd453ce00fcfc0bb241ea0c5"
+    },
+    "incident-review": {
+      "id": "incident-review",
+      "name": "Incident review",
+      "version": "0.1.0",
+      "description": "Checks a post-incident report end to end, then asks a person to accept it.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/incident-review/workflow.yml",
+      "sha256": "ec4c5c1552ad54b71e96d117f12397fad431a348c336189a814fe91dfa8d692c"
+    },
+    "minimize-data": {
+      "id": "minimize-data",
+      "name": "Minimize personal data",
+      "version": "0.1.0",
+      "description": "Makes a safer copy of a CSV before analysis, with personal-data columns removed.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/minimize-data/workflow.yml",
+      "sha256": "344409c5033dd7f9e83b11eebb2efbca409bb4301659e360383b68d945074a83"
+    },
+    "onboarding": {
+      "id": "onboarding",
+      "name": "Sheen onboarding check",
+      "version": "0.1.0",
+      "description": "Checks that this computer has the tools Sheen workflows need. Report only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/onboarding/workflow.yml",
+      "sha256": "e4e44d7d96afc3803691a73e670073b9baa0ae7f4ffeed03137598a399b2e86d"
+    },
+    "pr-gate": {
+      "id": "pr-gate",
+      "name": "Pull request gate",
+      "version": "0.1.0",
+      "description": "One ready-to-merge check: build, test, lint, secrets scan and quality gate for .NET, Maven, Gradle and Angular projects.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/pr-gate/workflow.yml",
+      "sha256": "7acaac85ff8e8ee3bf9a0487c265d95e8b993f65c91e815e0816f7e651be9208"
+    },
+    "regression-run": {
+      "id": "regression-run",
+      "name": "Regression run",
+      "version": "0.1.0",
+      "description": "Builds and tests every project, keeps the evidence and writes a QC report.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/regression-run/workflow.yml",
+      "sha256": "9657007f17a2b8a01903d09fbc7b2755654aedf1e897b57298337be8806d8821"
+    },
+    "release-approve": {
+      "id": "release-approve",
+      "name": "Release - check and approve",
+      "version": "0.1.0",
+      "description": "Checks the release record, then asks a person to approve the release.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-approve/workflow.yml",
+      "sha256": "52bf800b860e63499d37adff49f3242327b9d632b5b7d0c8b57bcb1b8734c797"
+    },
+    "release-init": {
+      "id": "release-init",
+      "name": "Release - start the record",
+      "version": "0.1.0",
+      "description": "Creates the release record for a version, listing the stages the release needs.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-init/workflow.yml",
+      "sha256": "87fe58b9fe26d022d8b8271a14ec3a2db9998878d07ecd653a661f7fc6b0b37a"
+    },
+    "release-notes": {
+      "id": "release-notes",
+      "name": "Release notes",
+      "version": "0.1.0",
+      "description": "Builds release notes from the work items of a release. Read-only against Azure DevOps.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-notes/workflow.yml",
+      "sha256": "808c81989b0c55d3313fdf1a63fa26d90af999483c5ee4d79f242262c83ee8a9"
+    },
+    "release-signoff": {
+      "id": "release-signoff",
+      "name": "Release sign-off",
+      "version": "0.1.0",
+      "description": "Collects the QC evidence for a release and ends with a human approval.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-signoff/workflow.yml",
+      "sha256": "7279ad351645f4899cacf6fd331c102445e7530328703d1a40118ce4422fe02f"
+    },
+    "release-stage-build": {
+      "id": "release-stage-build",
+      "name": "Release stage - build (developers)",
+      "version": "0.1.0",
+      "description": "Runs the pull request gate and records the result against the current commit.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-stage-build/workflow.yml",
+      "sha256": "e48ac3bda857cea07d5491c91d523d63b33566c9e72302b9ad0ceccf66e0e5d8"
+    },
+    "release-stage-define": {
+      "id": "release-stage-define",
+      "name": "Release stage - define (product owner)",
+      "version": "0.1.0",
+      "description": "Checks that every story tagged for the release has a title and acceptance criteria, with no duplicates. Read-only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-stage-define/workflow.yml",
+      "sha256": "6385c12ff64e0a88ae658e834d9b527961840eb131260eed0b1e8423f9db002a"
+    },
+    "release-stage-package": {
+      "id": "release-stage-package",
+      "name": "Release stage - package (product owner)",
+      "version": "0.1.0",
+      "description": "Writes the release notes for the version, outside your project. Read-only against Azure DevOps.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-stage-package/workflow.yml",
+      "sha256": "f167ff6ff80add662586f1b52485598695e3bdbf2b8226d8bea7eecfb7f5f51b"
+    },
+    "release-stage-secure": {
+      "id": "release-stage-secure",
+      "name": "Release stage - secure",
+      "version": "0.1.0",
+      "description": "Scans the project for exposed secrets and records the result against the current commit.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-stage-secure/workflow.yml",
+      "sha256": "72dfcafe156e404d4934845b0ccb66ac478f07c7db4ce13373ceec9401f34904"
+    },
+    "release-stage-verify": {
+      "id": "release-stage-verify",
+      "name": "Release stage - verify (QC)",
+      "version": "0.1.0",
+      "description": "Runs the regression run and the acceptance check for the release.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-stage-verify/workflow.yml",
+      "sha256": "4e4b5ef0580c57ec2798264e24a9d02af9efc9d4fb4293f3784e6e11744f5f2f"
+    },
+    "release-status": {
+      "id": "release-status",
+      "name": "Release - status",
+      "version": "0.1.0",
+      "description": "Shows where a release stands: which stages passed, are missing or stale. Read-only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/release-status/workflow.yml",
+      "sha256": "e8fcdfe94508714f76ecb38eca4609cf926fb9dc590bb954da97166603604c12"
+    },
+    "report-review": {
+      "id": "report-review",
+      "name": "Report review",
+      "version": "0.1.0",
+      "description": "A second check of a finished analysis report: recomputes the figures and checks the wording.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/report-review/workflow.yml",
+      "sha256": "6337e7bcadba4d36e548962c090fda79cbc362cc42a3bb2128f7e663c9b0cae2"
+    },
+    "requirements-analysis": {
+      "id": "requirements-analysis",
+      "name": "Requirements analysis",
+      "version": "0.1.0",
+      "description": "Checks a requirements document before it goes to design or development.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/requirements-analysis/workflow.yml",
+      "sha256": "739d9d358519f444539d925905f01d9e318f0fae209455a3d7b23f97a6c6d244"
+    },
+    "retrospective": {
+      "id": "retrospective",
+      "name": "Retrospective action check",
+      "version": "0.1.0",
+      "description": "Keeps retrospective actions honest: open, done, overdue and without an owner. No Azure DevOps access needed.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/retrospective/workflow.yml",
+      "sha256": "bad027a06d34776ddf81147d3d1cbc351b808b125481cd00e26aa80ec3091ac4"
+    },
+    "scope-change-review": {
+      "id": "scope-change-review",
+      "name": "Scope change review",
+      "version": "0.1.0",
+      "description": "Compares two backlog snapshots and fails when an added item has no estimate.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/scope-change-review/workflow.yml",
+      "sha256": "dd1b45dbdd46ec97804a1af1ab2e6776b4f64f949ea69c273d5eed303c15d346"
+    },
+    "secrets-scan": {
+      "id": "secrets-scan",
+      "name": "Secrets scan",
+      "version": "0.1.0",
+      "description": "Scans the project for things that look like exposed secrets and fails if it finds any.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/secrets-scan/workflow.yml",
+      "sha256": "9f9900db30ec4016448b2ff3d32ee96ce82cf3f69605742044fe027c3c305e7f"
+    },
+    "security-review": {
+      "id": "security-review",
+      "name": "Security Review + CVE (pilot)",
+      "version": "0.1.0",
+      "description": "Read-only security review of the project's dependencies, using the Security Review + CVE package in tools/security-review.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/security-review/workflow.yml",
+      "sha256": "e51bd644889d535a23441400cd39b3b44e84b7cb91ce3d060235bd690671a82d"
+    },
+    "snapshot-backlog": {
+      "id": "snapshot-backlog",
+      "name": "Snapshot backlog",
+      "version": "0.1.0",
+      "description": "Saves the current backlog to a file so you can compare it later with scope change review. Read-only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/snapshot-backlog/workflow.yml",
+      "sha256": "8df14e7a10dde8ba517e7beaa9be92f5d61da9265e6912ea8cd27d0288a53a40"
+    },
+    "sprint-planning": {
+      "id": "sprint-planning",
+      "name": "Sprint planning check",
+      "version": "0.1.0",
+      "description": "A check to run in sprint planning, before the team commits. Read-only against Azure DevOps.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/sprint-planning/workflow.yml",
+      "sha256": "f9aad3bb0ca54c12c9e07f58e76df40a49af24410f96c1b98a0bbb1b827ff166"
+    },
+    "sprint-review": {
+      "id": "sprint-review",
+      "name": "Sprint review report",
+      "version": "0.1.0",
+      "description": "A report for the sprint review meeting: items and points by state, not-done items and unestimated items. Read-only.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/sprint-review/workflow.yml",
+      "sha256": "ef5da3a32e3cc0eed0f2f3fceca1be36ff401d1140e1589a621a7def81d4ba98"
+    },
+    "story-writing": {
+      "id": "story-writing",
+      "name": "Story writing",
+      "version": "0.1.0",
+      "description": "Takes stories you wrote in Markdown, checks them and creates them in Azure DevOps only after a person approves.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/story-writing/workflow.yml",
+      "sha256": "b00524209d8f3e4a2fd7bafe4fcd354bc16807073c426ecd487c2115a3fdc013"
+    },
+    "test-execution-status": {
+      "id": "test-execution-status",
+      "name": "Test execution status",
+      "version": "0.1.0",
+      "description": "Plan versus reality: which planned cases passed, failed or did not run, and whether the exit rules are met.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/test-execution-status/workflow.yml",
+      "sha256": "35f71b9d823e73889826881a186b4146e1e4bca9d10e4c7a704381db9d8754d1"
+    },
+    "test-planning": {
+      "id": "test-planning",
+      "name": "Test planning",
+      "version": "0.1.0",
+      "description": "Checks a test plan before testing starts, then asks a person to approve it.",
+      "url": "https://raw.githubusercontent.com/Ahmedkhaled1010/Sheen-Knowledge/master/workflows/test-planning/workflow.yml",
+      "sha256": "8a8678f0b6c1cd1ca1296c9086dc676c9715cb4c52ebc1528a2163d1222b5ed8"
+    }
+  }
+}
