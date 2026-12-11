@@ -15,7 +15,14 @@ specify workflow catalog add <raw>/workflows.json --name sheen
 specify bundle install sheen-qc        # or sheen-dev, sheen-core, ... (every role bundle includes sheen-core)
 ```
 
-The `security-review` extension is not part of any bundle (its catalog is discovery-only). Install it separately; `scripts\setup.ps1` does this.
+The `security-review` extension is not part of any bundle (its catalog is discovery-only). Install it separately, once per project, from your clone of this repo:
+
+```powershell
+specify extension add --dev <path-to>\Sheen-Knowledge\.specify\extensions\security-review
+specify extension list     # should show Security Review (v2.0.0), Enabled
+```
+
+(`scripts\setup.ps1` does not install the extension. It sets up the `security-review` workflow's package, vulnerability database and steps.)
 
 ## For the maintainer: publish a new version
 
