@@ -122,8 +122,13 @@ class App:
             wids = self._bundle_workflows(b.id)
             bundles.append({"id": b.id, "name": b.name, "version": b.version, "description": b.description, "role": b.role,
                             "workflows": wids, "includes": b.includes})
+        cats: dict[str, int] = {}
+        for w in self.reg.workflows.values():
+            cats[w.category] = cats.get(w.category, 0) + 1
+        stats = {"bundles": len(bundles), "workflows": len(self.reg.workflows), "steps": len(self.reg.steps), "tools": len(self.reg.tools),
+                 "categories": [{"name": k, "count": v} for k, v in sorted(cats.items())]}
         return {"project": str(self.project), "bundles": bundles, "workflows": [self._workflow_summary(w) for w in self.reg.workflows.values()],
-                "secrets": sorted(self.secrets)}
+                "secrets": sorted(self.secrets), "stats": stats}
 
     def bundle_needs(self, bid: str) -> dict[str, Any]:
         """The dependencies of a whole bundle, shared ones listed once, with what is already installed."""

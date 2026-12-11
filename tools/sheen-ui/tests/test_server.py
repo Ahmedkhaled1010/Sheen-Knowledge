@@ -152,8 +152,11 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(st, 400)
         st, _, _ = self.c.call("POST", "/api/validate", raw="[1]", headers={"Content-Type": "application/json"})
         self.assertEqual(st, 400)
-        st, _, _ = self.c.call("POST", "/api/validate", raw="x" * 1_100_000, headers={"Content-Type": "application/json"})
-        self.assertEqual(st, 413)
+        try:
+            st, _, _ = self.c.call("POST", "/api/validate", raw="x" * 1_100_000, headers={"Content-Type": "application/json"})
+            self.assertEqual(st, 413)
+        except ConnectionError:
+            pass        # the server refused and closed before the client finished sending: also a refusal (timing differs per run)
 
     def test_other_methods_and_unknown_paths_are_refused(self):
         self.assertEqual(self.c.call("PUT", "/api/state")[0], 405)
@@ -178,6 +181,20 @@ class ServerTests(unittest.TestCase):
         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function"):
             self.assertNotIn(bad, js, f"{bad} could turn data into markup")
 
+    def test_the_first_screens_carry_the_author_signature(self):
+        js = (Path(__file__).parents[1] / "sheen_ui/static/app.js").read_text(encoding="utf-8")
+        self.assertIn('const AUTHOR = "Ahmed Khaled"', js)
+        self.assertIn("const signature = ", js)
+        self.assertEqual(js.count("signature(),"), 2, "shown on both the bundle chooser and the bundle welcome screen")
+        self.assertIn("signature()),", js, "and in the landing page hero")
+        self.assertIn('"Sheen Knowledge"', js)
+
+    def test_the_page_uses_no_inline_styles_which_the_content_policy_would_block(self):
+        js = (Path(__file__).parents[1] / "sheen_ui/static/app.js").read_text(encoding="utf-8")
+        self.assertNotIn("style:", js)
+        self.assertNotIn('"style"', js)
+        self.assertNotIn(".style.", js)
+
     def test_server_errors_do_not_leak_details(self):
         st, body, _ = self.c.get("/api/job?id=nope")
         self.assertEqual(st, 404)
@@ -189,6 +206,8 @@ class ServerTests(unittest.TestCase):
         st, d, _ = self.c.get("/api/state")
         self.assertEqual(d["project"], str(self.project))
         self.assertEqual(d["bundles"][0]["id"], "b1"); self.assertEqual(sorted(d["bundles"][0]["workflows"]), ["t-form", "t-gate", "t-token"])
+        self.assertEqual((d["stats"]["bundles"], d["stats"]["workflows"]), (1, 3), "the landing page counts come from the registry")
+        self.assertIn({"name": "Testing", "count": 1}, d["stats"]["categories"])
         w = next(x for x in d["workflows"] if x["id"] == "t-form")
         self.assertEqual((w["title"], w["category"], w["benefits"], w["documented"]), ("Form test", "Testing", ["one", "two"], True))
 

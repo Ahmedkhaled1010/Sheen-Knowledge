@@ -19,6 +19,7 @@ You can also use the older all-in-one `scripts\setup.ps1`; both keep working.
 
 ## What you do
 
+0. **Landing page.** The first screen introduces Sheen Knowledge: what is inside, how it works, live counts (bundles, workflows, steps and requirements read from this repository) and a list of role bundles. Press **Get started**, or click a role. The **Sheen Knowledge** name in the top bar always brings you back here, and the steps bar above a workflow shows where you are (Requirements, Inputs, Review, Run).
 1. **Choose your bundle** (skipped if there is only one). You see its workflows, what you get from them and which tools they can use.
 2. **Choose a workflow.** Search by name or topic.
 3. **Check requirements.** Each requirement shows *Installed*, *Not installed*, *Needs update* or *Needs your input*.

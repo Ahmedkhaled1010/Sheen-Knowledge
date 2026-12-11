@@ -5,6 +5,8 @@ const TOKEN = (location.hash.match(/t=([\w-]+)/) || [])[1] || sessionStorage.get
 if (TOKEN) { sessionStorage.setItem("sheen-token", TOKEN); history.replaceState(null, "", location.pathname); }
 const main = document.getElementById("main"), crumbs = document.getElementById("crumbs");
 const S = { state: null, bundle: null, wf: null, detail: null, plan: null, values: {}, errors: {}, timer: null };
+const AUTHOR = "Ahmed Khaled";                      // shown as a byline on the first screens
+const signature = () => h("div", { class: "signature" }, "Created by ", h("strong", {}, AUTHOR));
 
 // ------------------------------------------------------------------ helpers
 function h(tag, attrs, ...kids) {
@@ -34,25 +36,74 @@ function fail(e) { show(h("div", { class: "notice bad" }, e.message || String(e)
 const chip = (s) => h("span", { class: "chip " + s }, { present: "Installed", missing: "Not installed", outdated: "Needs update", needs_input: "Needs your input", failed: "Failed" }[s] || s);
 const kindLabel = { tool: "Tool", package: "Package", component: "Spec Kit", service: "Service", data: "Data", secret: "Secret", manual: "Manual" };
 
-// ------------------------------------------------------------------ screens
-async function home() {
-  try { S.state = await api("/api/state"); } catch (e) { return fail(e); }
+const badge = (name) => h("span", { class: "badge", "aria-hidden": "true" }, name.replace(/^Sheen\s+/i, "").slice(0, 2).toUpperCase());
+function stepper(current) {                              // where you are in: requirements > inputs > review > run
+  const names = ["Requirements", "Inputs", "Review", "Run"];
+  return h("ol", { class: "stepper", "aria-label": "Progress" }, names.map((n, i) =>
+    h("li", { class: i < current ? "done" : i === current ? "now" : "", "aria-current": i === current ? "step" : null }, h("span", { class: "n" }, i < current ? "✓" : String(i + 1)), n)));
+}
+async function loadState() {
+  S.state = await api("/api/state");
   document.getElementById("project").textContent = S.state.project;
+}
+
+// ------------------------------------------------------------------ screens
+async function landing() {
+  try { await loadState(); } catch (e) { return fail(e); }
+  const st = S.state.stats, bs = S.state.bundles;
+  setCrumbs([{ label: "Home" }]);
+  const stat = (n, label) => h("div", { class: "stat" }, h("div", { class: "num" }, String(n)), h("div", { class: "lab" }, label));
+  const feature = (title, text) => h("div", { class: "card" }, h("h3", {}, title), h("p", {}, text));
+  const how = [["Pick a workflow", "Choose your role's bundle and the workflow you need, such as a code review or a release sign-off."],
+    ["See what it needs", "Sheen checks this computer and shows what is installed, missing or out of date."],
+    ["Install only what is missing", "You see the list, the size and any administrator warning, and you confirm each item."],
+    ["Fill in and run", "Enter the inputs, review them and start. If a person must decide, you are asked in the page."]];
+  const promises = ["Nothing is installed up front.", "Nothing is installed without your confirmation.", "Tokens stay in memory for the session and are never saved or shown again.",
+    "It runs only on your computer and closes itself when idle."];
+  show(
+    h("section", { class: "hero" },
+      h("div", { class: "eyebrow" }, "Sheen"), h("h1", {}, "Sheen Knowledge"),
+      h("p", { class: "tagline" }, "A reusable engineering knowledge ecosystem built with GitHub Spec Kit."),
+      h("p", { class: "lead" }, "Ready-made workflows for each role. Open one, see what it needs on your computer and run it, with nothing installed until you say so."),
+      h("div", { class: "row" }, h("button", { class: "primary big", onclick: home }, "Get started"),
+        h("button", { class: "big", onclick: () => document.getElementById("how").scrollIntoView({ behavior: "smooth" }) }, "How it works")),
+      signature()),
+    h("section", { class: "stats" }, stat(st.bundles, "role bundles"), stat(st.workflows, "workflows"), stat(st.steps, "reusable steps"), stat(st.tools, "requirements it checks")),
+    h("h2", {}, "What is inside"),
+    h("div", { class: "grid" },
+      feature("Bundles", "A set of workflows for one role, installed and used together."),
+      feature("Workflows", "A repeatable process made of steps, for example a code review, a test plan check or a release approval."),
+      feature("Custom steps", "Reusable checks and actions, such as a secrets scan, a test-plan check or a release record."),
+      feature("Engineering standards", "Templates and guidance in the docs folder: test plans, acceptance criteria, incident reports and more."),
+      feature("Quality gates", "Checks that stop on real problems, and approval steps where a person makes the decision.")),
+    st.categories.length ? [h("h2", {}, "Across the whole engineering cycle"), h("div", { class: "tags" }, st.categories.map((c) => h("span", { class: "tag" }, `${c.name} · ${c.count}`)))] : null,
+    h("h2", { id: "how" }, "How it works"),
+    h("ol", { class: "how" }, how.map(([t, d], i) => h("li", {}, h("span", { class: "n" }, String(i + 1)), h("div", {}, h("h3", {}, t), h("p", {}, d))))),
+    h("h2", {}, "Find your role"),
+    h("div", { class: "grid" }, bs.map((b) => h("div", { class: "card click role", tabindex: 0, onclick: () => welcome(b), onkeydown: (e) => e.key === "Enter" && welcome(b) },
+      badge(b.name), h("div", {}, h("h3", {}, b.name), h("span", { class: "sub" }, `${b.workflows.length} workflows`), h("p", {}, b.description))))),
+    h("h2", {}, "Safe by design"),
+    h("ul", { class: "promises" }, promises.map((p) => h("li", {}, p))),
+    h("footer", { class: "foot" }, "Sheen Knowledge · Created by ", h("strong", {}, AUTHOR)));
+}
+
+async function home() {
+  try { await loadState(); } catch (e) { return fail(e); }
   const bs = S.state.bundles;
-  setCrumbs([{ label: "Start" }]);
+  setCrumbs([{ label: "Home", go: landing }, { label: "Choose your bundle" }]);
   if (bs.length === 1) return welcome(bs[0]);
-  show(h("h1", {}, "Choose your bundle"), h("p", { class: "lead" }, "A bundle is the set of workflows for one role."),
-    h("div", { class: "grid" }, bs.map((b) => h("div", { class: "card click", tabindex: 0, onclick: () => welcome(b), onkeydown: (e) => e.key === "Enter" && welcome(b) },
-      h("h3", {}, b.name), h("span", { class: "sub" }, `v${b.version} · ${b.workflows.length} workflows`), h("p", {}, b.description)))));
+  show(h("h1", {}, "Choose your bundle"), signature(), h("p", { class: "lead" }, "A bundle is the set of workflows for one role."),
+    h("div", { class: "grid" }, bs.map((b) => h("div", { class: "card click role", tabindex: 0, onclick: () => welcome(b), onkeydown: (e) => e.key === "Enter" && welcome(b) },
+      badge(b.name), h("div", {}, h("h3", {}, b.name), h("span", { class: "sub" }, `v${b.version} · ${b.workflows.length} workflows`), h("p", {}, b.description))))));
 }
 
 async function welcome(b) {
   S.bundle = b;
-  setCrumbs([{ label: "Start", go: home }, { label: b.name }]);
+  setCrumbs([{ label: "Bundles", go: home }, { label: b.name }]);
   const deps = h("div", {}, h("p", { class: "sub" }, "Checking what is installed on this computer…"));
   const wfs = b.workflows.map((id) => S.state.workflows.find((w) => w.id === id)).filter(Boolean);
   const benefits = [...new Set(wfs.flatMap((w) => w.benefits))].slice(0, 8);
-  show(h("h1", {}, b.name), h("div", { class: "sub" }, `Version ${b.version}`), h("p", { class: "lead" }, b.description),
+  show(h("h1", {}, b.name), h("div", { class: "sub" }, `Version ${b.version}`), signature(), h("p", { class: "lead" }, b.description),
     h("h2", {}, "Workflows in this bundle"),
     h("ul", { class: "plain" }, wfs.map((w) => h("li", {}, h("strong", {}, w.title), w.summary ? ` – ${w.summary}` : ""))),
     benefits.length ? [h("h2", {}, "What you get"), h("ul", { class: "plain" }, benefits.map((x) => h("li", {}, x)))] : null,
@@ -69,7 +120,7 @@ async function welcome(b) {
 
 function catalog() {
   const b = S.bundle;
-  setCrumbs([{ label: "Start", go: home }, { label: b.name, go: () => welcome(b) }, { label: "Workflows" }]);
+  setCrumbs([{ label: "Bundles", go: home }, { label: b.name, go: () => welcome(b) }, { label: "Workflows" }]);
   const wfs = b.workflows.map((id) => S.state.workflows.find((w) => w.id === id)).filter(Boolean);
   const list = h("div", {});
   const draw = (q) => {
@@ -88,13 +139,13 @@ async function workflow(id) {
   show(h("p", {}, "Checking requirements…"));
   try { [S.detail, S.plan] = await Promise.all([api("/api/workflow?id=" + encodeURIComponent(id)), api("/api/plan?id=" + encodeURIComponent(id))]); } catch (e) { return fail(e); }
   const d = S.detail, p = S.plan;
-  setCrumbs([{ label: "Start", go: home }, { label: S.bundle ? S.bundle.name : "Bundle", go: catalog }, { label: d.title }]);
+  setCrumbs([{ label: "Bundles", go: home }, { label: S.bundle ? S.bundle.name : "Bundle", go: catalog }, { label: d.title }]);
   const secretsBox = h("div", {});
   const needSecrets = d.run_secrets.filter((s) => !s.given && !s.optional);
   const optionalSecrets = d.run_secrets.filter((s) => !s.given && s.optional);
   [...needSecrets, ...optionalSecrets].forEach((s) => secretsBox.append(secretField(s.name, s.title + (s.optional ? " (optional)" : ""), "It is kept in memory for this session only and is never saved or shown again.")));
   const hasInstall = p.to_install.length > 0 || p.manual.length > 0;
-  show(h("h1", {}, d.title), h("div", { class: "sub" }, `Version ${d.version} · ${d.category}`), h("p", { class: "lead" }, d.summary),
+  show(stepper(0), h("h1", {}, d.title), h("div", { class: "sub" }, `Version ${d.version} · ${d.category}`), h("p", { class: "lead" }, d.summary),
     d.solves ? h("p", {}, h("strong", {}, "Solves: "), d.solves) : null,
     d.benefits.length ? h("ul", { class: "plain" }, d.benefits.map((x) => h("li", {}, x))) : null,
     h("h2", {}, "Requirements on this computer"), depTable(p),
@@ -124,7 +175,7 @@ function secretField(name, label, help) {
     try { await api("/api/secret", { name, value: input.value }); input.value = ""; status.textContent = "Saved for this session."; } catch (e) { status.textContent = e.message; }
   };
   return h("div", { class: "field" }, h("label", {}, label), input, h("div", { class: "help" }, help),
-    h("div", { class: "row", style: "margin-top:6px" }, h("button", { onclick: save }, "Use for this session"), status));
+    h("div", { class: "row tight" }, h("button", { onclick: save }, "Use for this session"), status));
 }
 
 async function proceed(needSecrets) {
@@ -153,8 +204,8 @@ function installScreen() {
       st.blocker ? h("div", { class: "notice bad" }, st.blocker) : null), h("td", { class: "sub" }, st.size_mb ? `~${st.size_mb} MB` : ""));
   });
   const pass = (p.install_secrets || []).map((n) => secretField(n, "Passphrase for " + n, "Needed to create your signing key. Remember it: it is not stored."));
-  setCrumbs([{ label: "Start", go: home }, { label: S.detail.title, go: workflowRecheck }, { label: "Install" }]);
-  show(h("h1", {}, "Install what this workflow needs"),
+  setCrumbs([{ label: "Bundles", go: home }, { label: S.detail.title, go: workflowRecheck }, { label: "Install" }]);
+  show(stepper(0), h("h1", {}, "Install what this workflow needs"),
     h("p", { class: "lead" }, `About ${p.total_size_mb} MB in total. Only the ticked items are installed, nothing else on your computer is changed.`),
     h("table", {}, h("tbody", {}, rows)), pass.length ? [h("h2", {}, "Passphrase"), pass] : null,
     h("div", { class: "row" }, h("button", { class: "primary", onclick: async () => {
@@ -209,7 +260,7 @@ async function inputsScreen() {
     const det = await api("/api/detect?id=" + encodeURIComponent(S.wf));
     for (const [k, v] of Object.entries(det.values)) if (vals[k] === undefined) vals[k] = v;
   } catch (e) { /* detection is optional */ }
-  setCrumbs([{ label: "Start", go: home }, { label: d.title, go: workflowRecheck }, { label: "Inputs" }]);
+  setCrumbs([{ label: "Bundles", go: home }, { label: d.title, go: workflowRecheck }, { label: "Inputs" }]);
   const fields = {};
   const form = shown.map((i) => {
     const w = i.ui.widget, label = i.ui.label || i.name.replace(/[-_]/g, " ");
@@ -241,7 +292,7 @@ async function inputsScreen() {
     if (firstBad) fields[firstBad.name].focus();
     return Object.keys(r.errors).length === 0;
   };
-  show(h("h1", {}, d.title), h("p", { class: "lead" }, "Fill in the details for this run."), shown.length ? form : h("p", {}, "This workflow needs no inputs."),
+  show(stepper(1), h("h1", {}, d.title), h("p", { class: "lead" }, "Fill in the details for this run."), shown.length ? form : h("p", {}, "This workflow needs no inputs."),
     h("div", { class: "row" }, h("button", { onclick: () => { collect(); workflow(S.wf); } }, "Back"), h("button", { class: "primary", onclick: async () => { try { if (await check()) review(); } catch (e) { fail(e); } } }, "Review")));
 }
 
@@ -249,8 +300,8 @@ async function inputsScreen() {
 function review() {
   const d = S.detail, vals = S.values[S.wf] || {};
   const rows = d.inputs.filter((i) => !i.internal).map((i) => h("tr", {}, h("td", {}, i.ui.label || i.name), h("td", {}, String(vals[i.name] === undefined || vals[i.name] === "" ? "(not set)" : vals[i.name]))));
-  setCrumbs([{ label: "Start", go: home }, { label: d.title, go: workflowRecheck }, { label: "Review" }]);
-  show(h("h1", {}, "Review and start"), h("p", { class: "lead" }, `You are about to run “${d.title}” in ${S.state.project}.`),
+  setCrumbs([{ label: "Bundles", go: home }, { label: d.title, go: workflowRecheck }, { label: "Review" }]);
+  show(stepper(2), h("h1", {}, "Review and start"), h("p", { class: "lead" }, `You are about to run “${d.title}” in ${S.state.project}.`),
     rows.length ? h("table", {}, h("tbody", {}, rows)) : null,
     d.gates.length ? h("div", { class: "notice" }, "This workflow pauses for your approval at " + d.gates.length + " point(s). You will be asked here.") : null,
     d.gates.some((g) => !g.supported) ? h("div", { class: "notice bad" }, "An approval step in this workflow cannot be answered in this window yet. When it is reached, the run will tell you how to finish it in a terminal.") : null,
@@ -261,8 +312,8 @@ function review() {
 function runScreen(key) {
   const log = h("div", { class: "log" }), gate = h("div", {}), foot = h("div", {}), title = h("h1", {}, "Running…");
   const cancel = h("button", { onclick: async () => { await api("/api/run/cancel", { id: key }); } }, "Cancel run");
-  setCrumbs([{ label: "Start", go: home }, { label: S.detail.title }, { label: "Run" }]);
-  show(title, log, gate, h("div", { class: "row" }, cancel), foot);
+  setCrumbs([{ label: "Bundles", go: home }, { label: S.detail.title }, { label: "Run" }]);
+  show(stepper(3), title, log, gate, h("div", { class: "row" }, cancel), foot);
   let offset = 0;
   const line = (cls, t) => log.append(h("div", { class: cls }, t));
   const poll = async () => {
@@ -271,7 +322,11 @@ function runScreen(key) {
     offset += r.events_list.length;
     for (const e of r.events_list) {
       if (e.type === "step_started") line("", `⏳ ${e.step} (${e.step_type || "step"})`);
-      else if (e.type === "step_completed") line("ok", `✔ ${e.step}`);
+      else if (e.type === "step_completed") {
+        if (e.status === "paused") line("mute", `⏸ ${e.step}: waiting for your decision`);
+        else if (e.status === "failed") line("bad", `✖ ${e.step}: not accepted`);
+        else line("ok", `✔ ${e.step}`);
+      }
       else if (e.type === "step_failed") line("bad", `✖ ${e.step}: ${e.message || "failed"}`);
       else if (e.type === "gate_answered") line("mute", `You answered “${e.choice}”.`);
       else if (e.type === "gate") showGate(key, e, gate);
@@ -299,4 +354,5 @@ function showGate(key, g, box) {
 }
 
 try { const saved = JSON.parse(sessionStorage.getItem("sheen-values") || "{}"); if (saved && typeof saved === "object") S.values = saved; } catch (e) { /* ignore */ }
-home();
+document.getElementById("brand").addEventListener("click", landing);
+landing();
