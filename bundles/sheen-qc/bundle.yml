@@ -3,7 +3,7 @@ schema_version: "1.1"
 bundle:
   id: sheen-qc
   name: Sheen QC
-  version: 0.2.0
+  version: 0.2.1
   role: qc
   description: "QC bundle: test planning with traceability, test plan status, acceptance verification, evidence collection, flaky-test detection, defect reporting, regression runs and release sign-off."
   author: Sheen
@@ -22,7 +22,7 @@ requires:
 provides:
   bundles:
     - id: sheen-core
-      version: 0.1.0
+      version: 0.1.1
   workflows:
     - id: test-planning
       version: 0.1.0

@@ -83,6 +83,17 @@ def build_bundles(repo: str, tag: str, specify: str) -> int:
             "tags": doc.get("tags") or [], "verified": False,
         }
         print(f"[ok]   bundle {b['id']} {b['version']}")
+    # A bundle that pins another bundle must pin the version this catalog advertises,
+    # or `specify bundle install` fails ("pins X 0.1.0, but catalog offers 0.1.1").
+    stale = []
+    for yml in sorted((ROOT / "bundles").glob("*/bundle.yml")):
+        doc = yaml.safe_load(yml.read_bytes())
+        for ref in (doc.get("provides") or {}).get("bundles", []) or []:
+            have = entries.get(ref["id"], {}).get("version")
+            if have != str(ref["version"]):
+                stale.append(f"{doc['bundle']['id']} pins {ref['id']} {ref['version']}, catalog has {have}")
+    if stale:
+        sys.exit("Stale bundle pins:\n  " + "\n  ".join(stale))
     write_json(ROOT / "catalog" / "bundles.json", {"schema_version": "1.0", "bundles": entries})
     return len(entries)
 

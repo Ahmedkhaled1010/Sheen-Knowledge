@@ -3,7 +3,7 @@ schema_version: "1.1"
 bundle:
   id: sheen-dev
   name: Sheen Dev
-  version: 0.1.0
+  version: 0.1.1
   role: developer
   description: "Developer bundle for .NET, Java (Maven and Gradle) and Angular: stack detection, build and test, quality gate and PR gate."
   author: Sheen
@@ -27,7 +27,7 @@ provides:
   # Everything in sheen-core comes along (a bundle reference resolves through the bundle catalog stack).
   bundles:
     - id: sheen-core
-      version: 0.1.0
+      version: 0.1.1
   workflows:
     - id: pr-gate
       version: 0.1.0
