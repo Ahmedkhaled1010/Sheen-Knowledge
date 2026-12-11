@@ -4,6 +4,16 @@ workflow:
   name: Sprint review report
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Sprint review report
+  category: Scrum
+  summary: 'A report for the sprint review meeting: items and points by state, not-done items and unestimated items. Read-only.'
+  solves: Preparing the sprint review by hand.
+  benefits:
+  - Writes the report outside your project
+  - Lists carry-over candidates
+
 inputs:
   organization:
     type: string
@@ -14,6 +24,7 @@ inputs:
     required: true
     prompt: "Azure DevOps project name"
   iteration:
+    ui: {placeholder: 'MyProject\Sprint 12'}
     type: string
     required: true
     prompt: "Iteration path of the sprint, for example MyProject\\Sprint 12 (no single quotes)"

@@ -1,0 +1,48 @@
+# What each custom step type needs, by id from registry/tools.yml.
+# A workflow's requirements are DERIVED from the steps it uses (including workflows it calls), so a
+# new workflow needs nothing here unless it uses a step type that is missing from this file.
+# Step types not listed need nothing beyond Spec Kit itself (Python is already provided by it).
+#
+# {dynamic: project-toolchains} means "decide from the project": .NET, Java (Maven or Gradle, wrapper or not),
+# Angular. The UI detects the stacks in the chosen project instead of asking.
+schema: 1
+
+steps:
+  code-review: [git, node, npm, ocr, claude, ocr-plugin]
+  security-review: [python, cryptography, security-package, signed-database]
+  decision: [laya]
+  build-test: [{dynamic: project-toolchains}]
+  release-record: [git]
+  ado-query: [azure-devops-pat-read]
+  ado-create: [azure-devops-pat-write]
+  # No extra requirements (listed so the intent is explicit):
+  detect-stack: []
+  secrets-scan: []
+  env-check: []
+  quality-gate: []
+  evidence-collect: []
+  defect-report: []
+  acceptance-check: []
+  flaky-check: []
+  data-profile: []
+  pii-scan: []
+  pii-minimize: []
+  calc-check: []
+  report-lint: []
+  requirements-lint: []
+  story-lint: []
+  backlog-prioritize: []
+  release-notes: []
+  scope-change: []
+  sprint-report: []
+  blocked-work: []
+  wip-check: []
+  plan-check: []
+  retro-actions: []
+  incident-timeline: []
+  incident-lint: []
+  testplan-lint: []
+  testplan-status: []
+
+# Steps provided by Spec Kit itself (never installed by us)
+builtin: [gate, shell, command, prompt, if, switch, while, do-while, fan-out, fan-in, workflow, init, github, slot]

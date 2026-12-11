@@ -4,8 +4,19 @@ workflow:
   name: Requirements analysis
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Requirements analysis
+  category: Analysis
+  summary: Checks a requirements document before it goes to design or development.
+  solves: Requirements that are duplicated, undecided or too vague to test.
+  benefits:
+  - Stops on duplicate ids, TBDs and statements too short to test
+  - Reports vague wording as warnings
+
 inputs:
   file:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/requirements.md"
     prompt: "Path to the requirements Markdown file (lines like '- REQ-1: ...')"

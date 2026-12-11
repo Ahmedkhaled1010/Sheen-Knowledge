@@ -4,15 +4,31 @@ workflow:
   name: Incident review
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Incident review
+  category: Incident
+  summary: Checks a post-incident report end to end, then asks a person to accept it.
+  solves: Incident reports that leak secrets or personal data, or are accepted without a review.
+  benefits:
+  - Scans the incident folder for secrets and personal data
+  - A person accepts the report before it counts
+
 inputs:
   report:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/incidents/report.md"
     prompt: "Path to the post-incident report (template: docs/incidents/incident-report-template.md)"
   folder:
+    ui: {widget: folder}
     type: string
     default: "docs/incidents"
     prompt: "Folder holding the incident reports, scanned for secrets (run from the project root)"
+  verdict:
+    type: string
+    enum: [approve, reject]
+    prompt: "Leave empty. The approval is asked at the approval step (the UI answers it there)"
 
 steps:
   # 1. A report is shared widely. Stop early if it holds a secret or personal data.
@@ -51,4 +67,5 @@ steps:
     message: "Accept this incident review? {{ steps.timeline.output.summary }}. Actions: {{ steps.actions.output.summary }}"
     show_file: "{{ inputs.report }}"
     options: [approve, reject]
+    verdict_input: verdict
     on_reject: abort

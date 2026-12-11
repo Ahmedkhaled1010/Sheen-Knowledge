@@ -4,12 +4,25 @@ workflow:
   name: Acceptance verification
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Acceptance verification
+  category: QC
+  summary: Checks that every acceptance criterion is verified by a passing test or a complete manual record.
+  solves: Releases that go out with criteria nobody actually verified.
+  benefits:
+  - Fails when a criterion has failed or is not covered
+  - Reads the test results already in your project
+  - Accepts a manual record for what cannot be automated
+
 inputs:
   criteria:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/acceptance-criteria.md"
     prompt: "Path to the acceptance criteria file (lines like '- AC-1: ...')"
   manual:
+    ui: {widget: file, glob: '*.json'}
     type: string
     default: ""
     prompt: "Optional path to a manual results JSON file"

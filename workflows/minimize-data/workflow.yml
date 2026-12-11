@@ -4,8 +4,19 @@ workflow:
   name: Minimize personal data
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Minimize personal data
+  category: Analysis
+  summary: Makes a safer copy of a CSV before analysis, with personal-data columns removed.
+  solves: Personal data travelling into analyses that do not need it.
+  benefits:
+  - Writes the copy outside your project
+  - Shows what was found without printing the values
+
 inputs:
   data:
+    ui: {widget: file, glob: '*.csv'}
     type: string
     default: "analysis/data.csv"
     prompt: "Path to the CSV data file (inside the project)"

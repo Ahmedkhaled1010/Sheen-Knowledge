@@ -4,6 +4,15 @@ workflow:
   name: Security Review + CVE (pilot)
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Security review + CVE
+  category: Security
+  summary: Read-only security review of the project's dependencies, using the Security Review + CVE package in tools/security-review.
+  solves: Known vulnerable dependencies going unnoticed.
+  benefits:
+  - 'Read-only: changes nothing in your project'
+
 steps:
   - id: sec
     type: security-review    # custom step: steps/security-review

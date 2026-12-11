@@ -4,6 +4,15 @@ workflow:
   name: Secrets scan
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Secrets scan
+  category: Security
+  summary: Scans the project for things that look like exposed secrets and fails if it finds any.
+  solves: Passwords and tokens committed by accident.
+  benefits:
+  - Fails when something that looks like a secret is found
+
 steps:
   - id: scan
     type: secrets-scan       # custom step: steps/secrets-scan

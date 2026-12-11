@@ -4,6 +4,16 @@ workflow:
   name: Pull request gate
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Pull request gate
+  category: Code quality
+  summary: 'One ready-to-merge check: build, test, lint, secrets scan and quality gate for .NET, Maven, Gradle and Angular projects.'
+  solves: Merging code that was never built, tested or scanned.
+  benefits:
+  - Detects your stacks automatically
+  - One combined verdict
+
 steps:
   - id: detect
     type: detect-stack            # steps/detect-stack

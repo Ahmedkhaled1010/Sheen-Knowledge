@@ -4,12 +4,24 @@ workflow:
   name: Incident follow-up
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Incident follow-up
+  category: Incident
+  summary: Checks that the action items of an incident report are owned and not overdue.
+  solves: Incident actions that fade away after the incident is over.
+  benefits:
+  - Fails when an open action is overdue or has no owner
+  - Run it at a team meeting or on a schedule
+
 inputs:
   report:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/incidents/report.md"
     prompt: "Path to the post-incident report whose action items you are following up"
   today:
+    ui: {placeholder: YYYY-MM-DD}
     type: string
     default: ""
     prompt: "Optional date YYYY-MM-DD (empty = today, UTC)"

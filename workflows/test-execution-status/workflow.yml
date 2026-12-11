@@ -4,12 +4,24 @@ workflow:
   name: Test execution status
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Test execution status
+  category: QC
+  summary: 'Plan versus reality: which planned cases passed, failed or did not run, and whether the exit rules are met.'
+  solves: Not knowing how much of the test plan has really been run.
+  benefits:
+  - Reads the test results in your project
+  - Accepts a manual results file
+
 inputs:
   plan:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/qc/test-plan.md"
     prompt: "Path to the test plan"
   manual:
+    ui: {widget: file, glob: '*.json'}
     type: string
     default: ""
     prompt: "Optional manual results JSON keyed by case id (template: docs/qc/manual-results-template.json)"

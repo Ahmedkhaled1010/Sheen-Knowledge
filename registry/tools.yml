@@ -1,0 +1,209 @@
+# Sheen tool registry: every dependency a workflow can need, described ONCE.
+# The UI and `python -m sheen_ui` read this file. To add a dependency, add an entry here
+# and reference its id from registry/steps.yml (or from `x-sheen.requires` in a workflow).
+#
+# Fields
+#   title        shown to people
+#   kind         tool (a command), package, component (Spec Kit step/workflow), service, data, secret, manual
+#   detect       how to tell it is installed (see sheen_ui/detect.py): command + args + pattern (version regex),
+#                file (any of these paths exists), python_import, file_exists (relative to the Sheen repo),
+#                http (a URL answers), env (an environment variable is set)
+#   min_version  compared as dotted numbers
+#   needs        ids that must be present first
+#   install      provider + settings (see sheen_ui/providers.py). No provider = cannot be installed automatically.
+#   size_mb      approximate download, shown before you confirm
+#   admin        true / false / unknown: whether installing may ask for administrator rights (UAC)
+#   optional     true = never blocks a workflow, only suggested
+schema: 1
+
+tools:
+  winget:
+    title: Windows Package Manager (winget)
+    kind: tool
+    detect: {command: winget, args: ["--version"], pattern: 'v?(\d+\.\d+(?:\.\d+)?)'}
+    install: {provider: manual, instructions: "winget comes with Windows 11 (App Installer). Update 'App Installer' from the Microsoft Store."}
+
+  git:
+    title: Git
+    kind: tool
+    detect: {command: git, args: ["--version"], pattern: 'git version (\d+\.\d+(?:\.\d+)?)'}
+    min_version: "2.41"
+    needs: [winget]
+    install: {provider: winget, id: Git.Git}
+    size_mb: 60
+    admin: unknown
+
+  node:
+    title: Node.js
+    kind: tool
+    detect: {command: node, args: ["--version"], pattern: 'v(\d+\.\d+\.\d+)'}
+    min_version: "18.0"
+    needs: [winget]
+    install: {provider: winget, id: OpenJS.NodeJS.LTS}
+    size_mb: 30
+    admin: unknown
+
+  npm:
+    title: npm
+    kind: tool
+    detect: {command: npm, args: ["--version"], pattern: '(\d+\.\d+\.\d+)'}
+    needs: [node]
+    provided_by: node
+    install: {provider: manual, instructions: "npm is installed together with Node.js."}
+
+  python:
+    title: Python
+    kind: tool
+    detect: {command: python, args: ["-c", "import sys;print('.'.join(map(str,sys.version_info[:3])))"], pattern: '(\d+\.\d+\.\d+)', reject_path: WindowsApps}
+    min_version: "3.10"
+    needs: [winget]
+    install: {provider: winget, id: Python.Python.3.13}
+    size_mb: 30
+    admin: false
+
+  uv:
+    title: uv (Python tool manager)
+    kind: tool
+    detect: {command: uv, args: ["--version"], pattern: 'uv (\d+\.\d+\.\d+)'}
+    needs: [winget]
+    install: {provider: winget, id: astral-sh.uv}
+    size_mb: 20
+    admin: false
+
+  specify:
+    title: Spec Kit CLI (specify)
+    kind: tool
+    detect: {command: specify, args: ["--version"], pattern: 'specify (\d+\.\d+\.\d+)'}
+    needs: [uv]
+    install: {provider: command, commands: [[uv, tool, install, specify-cli, --from, "git+https://github.com/github/spec-kit.git"]], summary: "Install Spec Kit with uv"}
+    size_mb: 15
+    admin: false
+
+  claude:
+    title: Claude Code
+    kind: manual
+    detect: {command: claude, args: ["--version"], pattern: '(\d+\.\d+\.\d+)'}
+    install: {provider: manual, instructions: "Install Claude Code and sign in with your own account (https://claude.com/claude-code). Signing in cannot be automated."}
+
+  ocr:
+    title: Open Code Review CLI (ocr)
+    kind: package
+    detect: {command: ocr, args: ["--version"], pattern: '(\d+\.\d+\.\d+)'}
+    needs: [npm]
+    install: {provider: npm-global, package: "@alibaba-group/open-code-review"}
+    size_mb: 40
+    admin: false
+
+  ocr-plugin:
+    title: Claude Code plugin open-code-review
+    kind: package
+    detect: {command: claude, args: [plugin, list], contains: "open-code-review@open-code-review"}
+    needs: [claude]
+    install: {provider: claude-plugin, marketplace: "alibaba/open-code-review", plugin: "open-code-review@open-code-review"}
+    size_mb: 5
+    admin: false
+
+  cryptography:
+    title: Python package cryptography
+    kind: package
+    detect: {python_import: cryptography}
+    needs: [python]
+    install: {provider: pip, package: cryptography}
+    size_mb: 6
+    admin: false
+
+  security-package:
+    title: Security Review package (configured)
+    kind: data
+    detect: {file_exists: "tools/security-review/config/engine.combined.json"}
+    needs: [python, cryptography]
+    install: {provider: command, commands: [["{python}", "install.py"]], cwd: "tools/security-review", summary: "Verify the package against its SHA-256 manifest and write its config"}
+    admin: false
+
+  signed-database:
+    title: Signed vulnerability database (yours)
+    kind: data
+    detect: {file_exists: "tools/security-review/config/snapshot-store.json"}
+    needs: [security-package]
+    install: {provider: signed-database}
+    size_mb: 300
+    admin: false
+    secret_inputs: [signing-passphrase]
+
+  signing-passphrase:
+    title: Passphrase for your database signing key
+    kind: secret
+    detect: {env: SNAPDIST_KEY_PASSPHRASE}
+    description: "Chosen by you, held in memory for this install only, never written to disk."
+
+  dotnet:
+    title: .NET SDK
+    kind: tool
+    detect: {command: dotnet, args: ["--list-sdks"], pattern: '(?m)^((?:8|9|10)\.\d+\.\d+)'}
+    needs: [winget]
+    install: {provider: winget, id: Microsoft.DotNet.SDK.8}
+    size_mb: 220
+    admin: unknown
+
+  java:
+    title: Java JDK 17 or newer
+    kind: tool
+    detect: {command: java, args: ["-version"], pattern: 'version "(\d+(?:\.\d+)*)', stream: both}
+    min_version: "17"
+    needs: [winget]
+    install: {provider: winget, id: EclipseAdoptium.Temurin.21.JDK}
+    size_mb: 190
+    admin: unknown
+
+  maven:
+    title: Apache Maven (only for Maven projects without a wrapper)
+    kind: tool
+    detect: {command: mvn, args: ["-v"], pattern: 'Apache Maven (\d+\.\d+\.\d+)'}
+    needs: [java]
+    install: {provider: download-zip, source: maven, version: "3.9.9"}
+    size_mb: 10
+    admin: false
+
+  gradle:
+    title: Gradle (only for Gradle projects without a wrapper)
+    kind: tool
+    detect: {command: gradle, args: ["-v"], pattern: 'Gradle (\d+\.\d+(?:\.\d+)?)'}
+    needs: [java]
+    install: {provider: download-zip, source: gradle}
+    size_mb: 130
+    admin: false
+
+  chrome:
+    title: Google Chrome (only for Karma tests in Angular)
+    kind: tool
+    optional: true
+    detect:
+      file:
+        - "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"
+        - "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"
+        - "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"
+    needs: [winget]
+    install: {provider: winget, id: Google.Chrome}
+    size_mb: 110
+    admin: unknown
+
+  laya:
+    title: Laya server for the decision step
+    kind: service
+    detect: {file: ["%USERPROFILE%\\laya\\.venv\\Scripts\\laya-serve.exe"]}
+    needs: [uv]
+    install: {provider: laya}
+    size_mb: 2300
+    admin: false
+
+  azure-devops-pat-read:
+    title: Azure DevOps token (read)
+    kind: secret
+    detect: {env: AZURE_DEVOPS_PAT}
+    description: "Your own organization-scoped personal access token with the Work Items (Read) scope. Held in memory for this run only, never written to disk or workflow inputs."
+
+  azure-devops-pat-write:
+    title: Azure DevOps token (read and write)
+    kind: secret
+    detect: {env: AZURE_DEVOPS_PAT}
+    description: "A separate, short-lived token with the Work Items (Read & write) scope. Held in memory for this run only."
