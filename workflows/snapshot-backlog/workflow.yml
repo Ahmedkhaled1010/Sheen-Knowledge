@@ -4,6 +4,16 @@ workflow:
   name: Snapshot backlog
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Snapshot backlog
+  category: Product owner
+  summary: Saves the current backlog to a file so you can compare it later with scope change review. Read-only.
+  solves: No record of what the backlog looked like at a point in time.
+  benefits:
+  - Saved outside your project
+  - Includes a manifest with a hash
+
 inputs:
   organization:
     type: string
@@ -14,6 +24,7 @@ inputs:
     required: true
     prompt: "Azure DevOps project name"
   wiql:
+    ui: {widget: multiline}
     type: string
     required: true
     prompt: "WIQL for the items to snapshot"

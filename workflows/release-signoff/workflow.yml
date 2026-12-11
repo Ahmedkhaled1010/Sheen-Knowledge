@@ -4,15 +4,32 @@ workflow:
   name: Release sign-off
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Release sign-off
+  category: QC
+  summary: Collects the QC evidence for a release and ends with a human approval.
+  solves: Signing off a release without the evidence in front of you.
+  benefits:
+  - Build, test, lint, secrets and acceptance checks in one report
+  - Risks and suggestions are listed for you to review
+  - A person approves or rejects
+
 inputs:
   criteria:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/acceptance-criteria.md"
     prompt: "Path to the acceptance criteria file (lines like '- AC-1: ...')"
   manual:
+    ui: {widget: file, glob: '*.json'}
     type: string
     default: ""
     prompt: "Optional path to a manual results JSON file"
+  verdict:
+    type: string
+    enum: [approve, reject]
+    prompt: "Leave empty. The approval is asked at the approval step (the UI answers it there)"
 
 steps:
   - id: detect
@@ -62,4 +79,5 @@ steps:
     message: "Review the QC report (risks and suggestions are listed there) and approve or reject the release."
     show_file: "{{ steps.report.output.report_path }}"
     options: [approve, reject]
+    verdict_input: verdict
     on_reject: abort

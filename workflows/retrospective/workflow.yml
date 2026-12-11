@@ -4,16 +4,29 @@ workflow:
   name: Retrospective action check
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Retrospective action check
+  category: Scrum
+  summary: 'Keeps retrospective actions honest: open, done, overdue and without an owner. No Azure DevOps access needed.'
+  solves: Retro actions that are agreed and then forgotten.
+  benefits:
+  - Fails when an open action has no owner
+  - Can compare with the previous retro to find actions still open
+
 inputs:
   actions:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/retro/actions.md"
     prompt: "Markdown file with this retro's actions (template: docs/scrum/retro-actions-template.md)"
   previous:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: ""
     prompt: "Optional: the previous retro's actions file, to find actions still open"
   today:
+    ui: {placeholder: YYYY-MM-DD}
     type: string
     default: ""
     prompt: "Optional date YYYY-MM-DD (empty = today, UTC)"

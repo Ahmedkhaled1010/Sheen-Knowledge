@@ -4,6 +4,17 @@ workflow:
   name: Daily scrum check
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Daily scrum check
+  category: Scrum
+  summary: 'A quick look at the board for the daily scrum: blocked items with their age and work in progress per person. Read-only.'
+  solves: Blocked work and overloaded people noticed too late.
+  benefits:
+  - Checks work in progress per person against a limit of 3
+  - Finds in-progress items with no owner
+  - Read-only against Azure DevOps
+
 inputs:
   organization:
     type: string
@@ -14,6 +25,7 @@ inputs:
     required: true
     prompt: "Azure DevOps project name"
   iteration:
+    ui: {placeholder: 'MyProject\Sprint 12'}
     type: string
     required: true
     prompt: "Iteration path of the sprint, for example MyProject\\Sprint 12 (no single quotes)"

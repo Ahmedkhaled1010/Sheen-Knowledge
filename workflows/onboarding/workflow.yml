@@ -4,6 +4,16 @@ workflow:
   name: Sheen onboarding check
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Onboarding check
+  category: Setup
+  summary: Checks that this computer has the tools Sheen workflows need. Report only.
+  solves: New members finding out about a missing tool in the middle of a task.
+  benefits:
+  - Lists what is required and what is optional
+  - Changes nothing on your computer
+
 steps:
   - id: tools
     type: env-check          # custom step: steps/env-check

@@ -4,16 +4,29 @@ workflow:
   name: Release stage - verify (QC)
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: 'Release stage: verify (QC)'
+  category: Release
+  summary: Runs the regression run and the acceptance check for the release.
+  solves: Releasing without proof that the tests pass and the criteria are met.
+  benefits:
+  - Fails on failing, missing or unrun tests
+  - Every acceptance criterion needs a passing test or a manual record
+
 inputs:
   version:
+    ui: {placeholder: 1.4.0}
     type: string
     required: true
     prompt: "Release version, for example 1.4.0"
   criteria:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/acceptance-criteria.md"
     prompt: "Acceptance criteria file (template: docs/qc/acceptance-criteria-template.md)"
   manual:
+    ui: {widget: file, glob: '*.json'}
     type: string
     default: ""
     prompt: "Optional manual results JSON (template: docs/qc/manual-results-template.json)"

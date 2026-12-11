@@ -4,15 +4,31 @@ workflow:
   name: Test planning
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Test planning
+  category: QC
+  summary: Checks a test plan before testing starts, then asks a person to approve it.
+  solves: Testing that starts with a plan that misses acceptance criteria.
+  benefits:
+  - Every acceptance criterion must be covered by at least one test case
+  - A person approves the plan
+
 inputs:
   plan:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/qc/test-plan.md"
     prompt: "Path to the test plan (template: docs/qc/structured-test-plan-template.md)"
   criteria:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/acceptance-criteria.md"
     prompt: "Path to the acceptance criteria file (lines like '- AC-1: ...')"
+  verdict:
+    type: string
+    enum: [approve, reject]
+    prompt: "Leave empty. The approval is asked at the approval step (the UI answers it there)"
 
 steps:
   # Required sections, measurable exit criteria, complete test cases, and proof that every
@@ -30,4 +46,5 @@ steps:
     message: "Approve this test plan? {{ steps.lint.output.summary }}"
     show_file: "{{ inputs.plan }}"
     options: [approve, reject]
+    verdict_input: verdict
     on_reject: abort

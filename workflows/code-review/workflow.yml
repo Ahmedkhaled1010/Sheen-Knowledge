@@ -4,6 +4,16 @@ workflow:
   name: Code Review (OCR delegation)
   version: "1.0.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Code review (AI)
+  category: Code quality
+  summary: AI review of the current branch against a base branch. Report only; nothing in your project is changed.
+  solves: Problems found late, only in human review.
+  benefits:
+  - Uses your own Claude account
+  - Never edits your code
+
 inputs:
   base:
     type: string

@@ -4,16 +4,29 @@ workflow:
   name: Data analysis check
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Data analysis check
+  category: Analysis
+  summary: 'Checks an analysis end to end: no personal data, usable data, figures that recompute and a report that states its assumptions.'
+  solves: Analyses that contain personal data, poor-quality data or figures that do not recompute.
+  benefits:
+  - Stops when personal data patterns are found
+  - Flags empty files, ragged rows and mostly-empty columns
+
 inputs:
   data:
+    ui: {widget: file, glob: '*.csv'}
     type: string
     default: "analysis/data.csv"
     prompt: "Path to the CSV data file (inside the project)"
   report:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "analysis/report.md"
     prompt: "Path to the analysis report (Markdown)"
   checks:
+    ui: {widget: file, glob: '*.json'}
     type: string
     default: "analysis/checks.json"
     prompt: "Path to the JSON list of figures to recompute"

@@ -4,6 +4,16 @@ workflow:
   name: Sprint planning check
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Sprint planning check
+  category: Scrum
+  summary: A check to run in sprint planning, before the team commits. Read-only against Azure DevOps.
+  solves: Committing to a sprint with stories that are not ready.
+  benefits:
+  - Lists stories that are not ready
+  - Reads Azure DevOps only, nothing is changed
+
 inputs:
   organization:
     type: string
@@ -14,6 +24,7 @@ inputs:
     required: true
     prompt: "Azure DevOps project name"
   iteration:
+    ui: {placeholder: 'MyProject\Sprint 12'}
     type: string
     required: true
     prompt: "Iteration path of the sprint, for example MyProject\\Sprint 12 (no single quotes)"
@@ -26,6 +37,7 @@ inputs:
     default: ""
     prompt: "Recent sprint velocities, oldest first, separated by commas (optional), for example 21,18,25"
   goal:
+    ui: {widget: multiline}
     type: string
     default: ""
     prompt: "The sprint goal"

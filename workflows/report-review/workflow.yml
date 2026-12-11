@@ -4,12 +4,24 @@ workflow:
   name: Report review
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Report review
+  category: Analysis
+  summary: 'A second check of a finished analysis report: recomputes the figures and checks the wording.'
+  solves: Reports with figures that do not recompute or causal claims without a stated design.
+  benefits:
+  - Recomputes the figures you list from the data
+  - Flags causal wording and percentages without a sample size
+
 inputs:
   report:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "analysis/report.md"
     prompt: "Path to the analysis report (Markdown)"
   checks:
+    ui: {widget: file, glob: '*.json'}
     type: string
     default: "analysis/checks.json"
     prompt: "Path to the JSON list of figures to recompute"

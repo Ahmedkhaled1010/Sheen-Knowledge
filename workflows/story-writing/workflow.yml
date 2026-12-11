@@ -4,8 +4,20 @@ workflow:
   name: Story writing
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Story writing
+  category: Product owner
+  summary: Takes stories you wrote in Markdown, checks them and creates them in Azure DevOps only after a person approves.
+  solves: Poorly formed stories reaching the backlog.
+  benefits:
+  - Shows exactly what would be created before anything is sent
+  - Nothing is created without your approval
+  - Skips titles that already exist
+
 inputs:
   stories:
+    ui: {widget: file, glob: '*.md'}
     type: string
     default: "docs/stories.md"
     prompt: "Markdown file with the stories (template: docs/product/stories-template.md)"
@@ -21,6 +33,10 @@ inputs:
     type: string
     default: ""
     prompt: "Leave empty for dev.azure.com (set only for Azure DevOps Server)"
+  verdict:
+    type: string
+    enum: [approve, reject]
+    prompt: "Leave empty. The approval is asked at the approval step (the UI answers it there)"
 
 steps:
   # 1. Local check. No Azure DevOps access needed. Stops on high findings (no acceptance criteria, duplicates).
@@ -43,6 +59,7 @@ steps:
     type: gate                   # built-in human review
     message: "Create these work items in Azure DevOps? Preview: {{ steps.preview.output.summary }}"
     options: [approve, reject]
+    verdict_input: verdict
     on_reject: abort
 
   # 4. Needs AZURE_DEVOPS_PAT with the vso.work_write scope. Skips titles that already exist.

@@ -4,6 +4,16 @@ workflow:
   name: Scope change review
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Scope change review
+  category: Product owner
+  summary: Compares two backlog snapshots and fails when an added item has no estimate.
+  solves: Scope that grows without anyone noticing.
+  benefits:
+  - Reports added, removed and changed items and the points change
+  - Items with no estimate are listed, never counted as 0
+
 inputs:
   before:
     type: string

@@ -4,6 +4,16 @@ workflow:
   name: Backlog refinement
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Backlog refinement
+  category: Product owner
+  summary: Finds backlog stories that are not ready and ranks them. Read-only.
+  solves: Stories entering a sprint without acceptance criteria or an estimate.
+  benefits:
+  - Reads Azure DevOps only, nothing is changed
+  - Lists what each story is missing
+
 inputs:
   organization:
     type: string
@@ -14,6 +24,7 @@ inputs:
     required: true
     prompt: "Azure DevOps project name"
   wiql:
+    ui: {widget: multiline}
     type: string
     default: "SELECT [System.Id] FROM WorkItems WHERE [System.WorkItemType] IN ('User Story','Product Backlog Item') AND [System.State] IN ('New','Approved') ORDER BY [System.Id]"
     prompt: "WIQL query for the items to refine (see docs/product/wiql-examples.md)"

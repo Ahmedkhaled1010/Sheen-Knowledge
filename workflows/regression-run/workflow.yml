@@ -4,6 +4,16 @@ workflow:
   name: Regression run
   version: "0.1.0"
 
+# UI metadata: how this workflow is described in the Sheen UI (ignored by Spec Kit)
+x-sheen:
+  title: Regression run
+  category: QC
+  summary: Builds and tests every project, keeps the evidence and writes a QC report.
+  solves: Test results that exist only on someone's screen.
+  benefits:
+  - Keeps going after a failure so the evidence is complete
+  - Produces a QC report
+
 steps:
   - id: detect
     type: detect-stack           # steps/detect-stack
