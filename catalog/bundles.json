@@ -36,7 +36,7 @@
       "author": "Sheen",
       "license": "UNLICENSED",
       "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-core-0.1.1.zip",
-      "sha256": "c6e227a2328b2272cb4f0fdb7ed64d573eda4e45e597166f05558c54cb572bcf",
+      "sha256": "cf1bac7e0ede8335ea12691fa171c063ca6243d7e2e9b8314235dc762030863e",
       "requires": {
         "speckit_version": ">=1.4.5"
       },
@@ -113,7 +113,7 @@
       "author": "Sheen",
       "license": "UNLICENSED",
       "download_url": "https://github.com/Ahmedkhaled1010/Sheen-Knowledge/releases/download/bundles-v0.2.0/sheen-knowledge-1.1.1.zip",
-      "sha256": "6902ae445130654553dbd4b74b1fd297c3504b47574c9f296e3913bc4060afc0",
+      "sha256": "3d6f415863ff6604e273f0a7166180ccc90c0fa00426f02413532f585e0d0478",
       "requires": {
         "speckit_version": ">=1.4.5"
       },
