@@ -3,7 +3,7 @@ schema_version: "1.0"
 bundle:
   id: sheen-knowledge
   name: Sheen Knowledge
-  version: 1.1.0
+  version: 1.1.1
   role: developer
   description: Reusable engineering workflows and custom workflow steps.
   author: Sheen
@@ -24,10 +24,9 @@ requires:
 # - workflows and the extension: must be resolvable from an enabled catalog or already installed.
 # Empty placeholder steps/workflows (dotnet-test, quality-gate, bug-fix, feature-development,
 # task-triage) are intentionally not listed.
+# The security-review extension (2.0.0) is NOT listed: its catalog is discovery-only, so a bundle
+# install would fail. Install it separately (scripts/setup.ps1 does this).
 provides:
-  extensions:
-    - id: security-review
-      version: 2.0.0
   workflows:
     - id: code-review
       version: 1.0.0

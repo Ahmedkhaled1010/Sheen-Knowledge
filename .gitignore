@@ -16,3 +16,6 @@ tools/security-review/config/engine.combined.json
 tools/security-review/config/snapshot-store.json
 __pycache__/
 *.pyc
+
+# Built bundle zips (scripts/build_catalogs.py)
+dist/
