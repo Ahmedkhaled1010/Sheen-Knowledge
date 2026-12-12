@@ -27,7 +27,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from .detect import Env
+from . import feedback
+from .detect import CachingEnv, Env
 from .installer import Installer
 from .registry import Registry, RegistryError
 from .resolver import resolve
@@ -47,25 +48,6 @@ class ApiError(Exception):
     def __init__(self, status: int, message: str) -> None:
         super().__init__(message)
         self.status, self.message = status, message
-
-
-class CachingEnv:
-    """Wraps an Env for ONE overview computation, so a tool shared by many workflows is probed once, not once per workflow."""
-
-    def __init__(self, env: Env) -> None:
-        self._env, self._cache = env, {}
-
-    def __getattr__(self, name: str) -> Any:
-        attr = getattr(self._env, name)
-        if name not in ("run", "which", "which_all", "exists", "http_ok") or not callable(attr):
-            return attr
-
-        def cached(*args: Any, **kw: Any) -> Any:
-            key = (name, repr(args), repr(sorted(kw.items())))
-            if key not in self._cache:
-                self._cache[key] = attr(*args, **kw)
-            return self._cache[key]
-        return cached
 
 
 class Job:
@@ -98,6 +80,7 @@ class App:
         self.runs = RunManager(reg, env)
         self.jobs: dict[str, Job] = {}
         self.lock = threading.Lock()
+        self.feedback_given: set[str] = set()          # run keys already answered (one answer per run)
         self.busy = 0                                  # running installs/workflows (keeps the idle timer from stopping the server)
 
     # ------------------------------------------------------------------ catalog
@@ -422,6 +405,22 @@ class App:
         except RunError as exc:
             raise ApiError(409, str(exc)) from None
 
+    def submit_feedback(self, key: str, helped: str, problem: str, note: str) -> dict[str, Any]:
+        """Optional, after a run. Workflow and status come from the run itself, never from the browser. Inputs are never stored."""
+        snap = self._run(key).snapshot()
+        if not snap["finished"] or snap["status"] not in feedback.FINAL_STATUSES:
+            raise ApiError(409, "feedback is only collected once a run has finished")
+        with self.lock:
+            if key in self.feedback_given:
+                raise ApiError(409, "feedback for this run was already saved")
+            try:
+                entry, changed = feedback.make_entry(snap["workflow"], snap["status"], helped, problem, note, self.secrets.values())
+                feedback.append(self.project, entry)
+            except feedback.FeedbackError as exc:
+                raise ApiError(400, str(exc)) from None
+            self.feedback_given.add(key)
+        return {"ok": True, "file": feedback.FILE_REL, "note_changed": changed}
+
     def run_cancel(self, key: str) -> None:
         self._run(key).cancel()
 
@@ -564,6 +563,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/run/answer":
                 a.run_answer(s(b.get("id")), s(b.get("choice")))
                 return {"ok": True}
+            if path == "/api/feedback":
+                return a.submit_feedback(s(b.get("id")), s(b.get("helped")), s(b.get("problem")), s(b.get("note")))
             if path == "/api/run/cancel":
                 a.run_cancel(s(b.get("id")))
                 return {"ok": True}

@@ -80,3 +80,5 @@ button.primary:hover{filter:brightness(1.08)}
 .stepper li.done{color:var(--ink)}.stepper li.done .n{background:var(--ok);color:#fff}
 @media (prefers-color-scheme:dark){button.primary,.n,.stepper li.now .n,.stepper li.done .n{color:#0b1220}}
 @media (max-width:640px){main{padding:16px}.hero{margin:-16px -16px 8px;padding:36px 16px 30px}.hero h1{font-size:32px}#project{display:none}header{padding:10px 16px}}
+.hide{display:none}
+.feedback{margin-top:22px}.feedback h3{margin-top:0}.choices{display:flex;gap:18px;flex-wrap:wrap}.choices label{font-weight:400;display:inline-flex;gap:4px;align-items:center;margin:0}.feedback .help{color:var(--mute);font-size:12.5px;margin:6px 0}

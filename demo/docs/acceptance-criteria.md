@@ -1,0 +1,3 @@
+- AC-1: A user can sign in with a valid email and password and sees the dashboard within 3 seconds.
+- AC-2: A wrong password is refused with a message that does not say whether the email or the password was wrong.
+- AC-3: After 3 failed attempts in a row the account is locked for 15 minutes.

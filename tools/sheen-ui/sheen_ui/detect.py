@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,7 +27,8 @@ class Env:
 
     def which_all(self, command: str) -> list[str]:
         """Every match on PATH, in order (shutil.which returns only the first, which can be a Store shim)."""
-        exts = [""] if Path(command).suffix else [""] + [e for e in self.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if e]
+        # Windows runs the PATHEXT variants (npm.cmd); an extension-less file next to them (npm, a shell script) cannot be run, so it goes last.
+        exts = [""] if Path(command).suffix else [e for e in self.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if e] + [""]
         found: list[str] = []
         for folder in self.environ.get("PATH", "").split(";"):
             if not folder:
@@ -55,8 +57,18 @@ class Env:
         except Exception:  # noqa: BLE001
             return False
 
-    def getenv(self, name: str) -> str:
-        return self.environ.get(name, "")
+    def http_status(self, url: str, timeout: float = 2.0) -> int | None:
+        """HTTP status of a GET (an error status counts), or None when nothing answers. Reads at most 1 KB; sends nothing."""
+        try:
+            with urllib.request.urlopen(url, timeout=timeout) as r:
+                r.read(1024)
+                return int(r.status)
+        except urllib.error.HTTPError as exc:
+            return int(exc.code)
+        except Exception:  # noqa: BLE001
+            return None
+
+    def getenv(self, name: str) -> str:        return self.environ.get(name, "")
 
 
 @dataclass
@@ -149,3 +161,22 @@ def detect(tool: dict[str, Any], env: Env) -> Detection:
     if not versions.at_least(ver, minimum):
         return Detection("outdated", ver, f"version {ver} found, {minimum} or newer needed")
     return Detection("present", ver)
+
+
+class CachingEnv:
+    """Wraps an Env for ONE computation, so a tool shared by many workflows is probed once, not once per workflow."""
+
+    def __init__(self, env: Env) -> None:
+        self._env, self._cache = env, {}
+
+    def __getattr__(self, name: str) -> Any:
+        attr = getattr(self._env, name)
+        if name not in ("run", "which", "which_all", "exists", "http_ok", "http_status") or not callable(attr):
+            return attr
+
+        def cached(*args: Any, **kw: Any) -> Any:
+            key = (name, repr(args), repr(sorted(kw.items())))
+            if key not in self._cache:
+                self._cache[key] = attr(*args, **kw)
+            return self._cache[key]
+        return cached

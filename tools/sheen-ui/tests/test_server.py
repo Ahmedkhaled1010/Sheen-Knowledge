@@ -327,6 +327,8 @@ class ServerTests(unittest.TestCase):
         pre = self.wait_run(r["run"])
         self.assertEqual(pre["status"], "paused", "a verdict sent with the form is ignored")
         self.c.post("/api/run/cancel", {"id": r["run"]})
+        self.assertEqual(self.wait_run(r["run"], until=("cancelled", "error", "aborted", "completed", "failed"))["status"], "cancelled", "Cancel works at an approval")
+        self.assertEqual(self.c.post("/api/run/answer", {"id": r["run"], "choice": "approve"})[0], 409, "a cancelled run cannot be answered")
         st, r, _ = self.c.post("/api/run", {"id": "t-gate", "values": {}})
         key = r["run"]
         paused = self.wait_run(key, until=("paused", "completed", "failed", "error"))
@@ -336,6 +338,77 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.c.post("/api/run/answer", {"id": key, "choice": "reject"})[0], 200)
         self.assertEqual(self.wait_run(key, until=("aborted", "completed", "failed", "error"))["status"], "aborted")
         self.assertEqual(self.c.post("/api/run/answer", {"id": key, "choice": "approve"})[0], 409, "nothing is waiting any more")
+
+    # ------------------------------------------------------------------ optional feedback
+    def feedback_lines(self):
+        f = self.project / ".specify" / "sheen" / "feedback.jsonl"
+        return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []
+
+    def finished_run(self, title):
+        st, r, _ = self.c.post("/api/run", {"id": "t-form", "values": {"title": title}})
+        self.assertEqual(st, 200)
+        self.assertEqual(self.wait_run(r["run"])["status"], "completed")
+        return r["run"]
+
+    def test_feedback_is_stored_locally_without_inputs_and_only_once_per_run(self):
+        key = self.finished_run("My Private Title 4711")
+        before = len(self.feedback_lines())
+        st, r, _ = self.c.post("/api/feedback", {"id": key, "helped": "partial", "problem": "yes", "note": "The form was slow to load"})
+        self.assertEqual((st, r["ok"]), (200, True), r)
+        rows = self.feedback_lines()
+        self.assertEqual(len(rows), before + 1)
+        last = rows[-1]
+        self.assertEqual((last["workflow"], last["status"], last["helped"], last["problem"], last["note"]), ("t-form", "completed", "partial", True, "The form was slow to load"))
+        raw = (self.project / ".specify" / "sheen" / "feedback.jsonl").read_text(encoding="utf-8")
+        self.assertNotIn("4711", raw, "workflow input values are never stored")
+        self.assertNotIn(key, raw, "run ids are never stored")
+        self.assertEqual(self.c.post("/api/feedback", {"id": key, "helped": "yes", "problem": "no"})[0], 409, "one answer per run")
+        self.assertEqual(len(self.feedback_lines()), before + 1)
+
+    def test_feedback_is_refused_before_a_run_finishes_and_for_a_cancelled_run(self):
+        st, r, _ = self.c.post("/api/run", {"id": "t-gate", "values": {}})
+        key = r["run"]
+        self.assertEqual(self.wait_run(key)["status"], "paused")
+        before = len(self.feedback_lines())
+        self.assertEqual(self.c.post("/api/feedback", {"id": key, "helped": "yes", "problem": "no"})[0], 409)
+        self.c.post("/api/run/cancel", {"id": key})
+        self.assertEqual(self.wait_run(key, until=("cancelled", "error", "aborted", "completed", "failed"))["status"], "cancelled")
+        self.assertEqual(self.c.post("/api/feedback", {"id": key, "helped": "yes", "problem": "no"})[0], 409)
+        self.assertEqual(len(self.feedback_lines()), before)
+
+    def test_feedback_validation_secrets_and_security(self):
+        key = self.finished_run("Another Title")
+        before = len(self.feedback_lines())
+        for body in ({"helped": "great", "problem": "no"}, {"helped": "yes", "problem": "maybe"}, {"helped": "", "problem": ""},
+                     {"helped": "yes", "problem": "yes", "note": "x" * 5000}):
+            self.assertEqual(self.c.post("/api/feedback", {"id": key, **body})[0], 400, body)
+        self.assertEqual(self.c.post("/api/feedback", {"id": "nope", "helped": "yes", "problem": "no"})[0], 404)
+        self.assertEqual(self.c.post("/api/feedback", {"id": key, "helped": "yes", "problem": "no"}, token=False)[0], 401)
+        self.assertEqual(self.c.post("/api/feedback", {"id": key, "helped": "yes", "problem": "no"}, headers={"Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(len(self.feedback_lines()), before, "nothing was stored by the refused requests")
+        self.c.post("/api/secret", {"name": "T_TOKEN", "value": SECRET})
+        try:
+            st, r, _ = self.c.post("/api/feedback", {"id": key, "helped": "no", "problem": "yes", "note": f"I pasted {SECRET} and jane@example.com here"})
+            self.assertEqual(st, 200)
+            self.assertTrue(r["note_changed"])
+            raw = (self.project / ".specify" / "sheen" / "feedback.jsonl").read_text(encoding="utf-8")
+            self.assertNotIn(SECRET, raw)
+            self.assertNotIn("jane@example.com", raw)
+            self.assertNotIn(SECRET, json.dumps(r))
+        finally:
+            self.c.post("/api/secret/clear")
+
+    def test_no_feedback_file_exists_until_someone_sends_feedback(self):
+        with tempfile.TemporaryDirectory() as d:
+            from sheen_ui import feedback as fb
+            self.assertFalse(fb.path_for(d).exists())
+
+    def test_page_offers_a_skippable_card_that_sends_nothing_by_itself(self):
+        js = (Path(__file__).resolve().parents[1] / "sheen_ui" / "static" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function feedbackCard", js)
+        self.assertEqual(js.count('"/api/feedback"'), 1, "only the Send button calls the endpoint")
+        self.assertIn('"Skip"', js)
+        self.assertIn('["completed", "failed", "aborted"].includes(r.status)', js, "not shown for cancelled or errored runs")
 
     def test_unknown_run_and_job_ids(self):
         self.assertEqual(self.c.post("/api/run/cancel", {"id": "zzz"})[0], 404)

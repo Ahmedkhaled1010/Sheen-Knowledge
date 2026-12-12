@@ -10,6 +10,10 @@ A reusable engineering knowledge ecosystem built with GitHub Spec Kit.
 - Engineering Standards
 - Quality Gates
 
+## Quick start by role
+
+One-page guides for every role bundle (what you get, what you need, how to run your first workflow): [docs/quickstart/](docs/quickstart/README.md). New here? Try the [15-minute demo](demo/README.md).
+
 ## Run workflows from a web page
 
 `scripts\sheen.ps1` opens the Sheen UI: pick a workflow, see what it needs on your computer, install only what is missing (after you confirm),

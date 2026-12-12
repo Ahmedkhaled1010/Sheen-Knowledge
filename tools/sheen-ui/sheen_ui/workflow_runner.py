@@ -250,6 +250,12 @@ class Run:
 
     def cancel(self) -> None:
         self._cancelled = True
+        if self.status == "paused":
+            # waiting at an approval there is no process to stop: end the run here, or the Cancel button would do nothing
+            self.gate = None
+            self.status = "cancelled"
+            self._emit(type="finished", status="cancelled", message="Cancelled.")
+            return
         proc = self._proc
         if proc and proc.poll() is None:
             # kill the whole tree: a running step is a child of specify and would otherwise be left behind
