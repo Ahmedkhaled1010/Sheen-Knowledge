@@ -9,13 +9,13 @@
 | `test-planning` | Checks a test plan before testing starts, then asks a person to approve it. Ends with your approval. | nothing extra |
 | `test-execution-status` | Plan versus reality: which planned cases passed, failed or did not run, and whether the exit rules are met. | nothing extra |
 | `acceptance-verification` | Checks that every acceptance criterion is verified by a passing test or a complete manual record. | nothing extra |
-| `regression-run` | Builds and tests every project, keeps the evidence and writes a QC report. | nothing extra |
+| `regression-run` | Builds and tests every project, keeps the evidence and writes a QC report. | the build tools for your project's stack (dotnet, java with maven or gradle, node with npm) |
 | `release-signoff` | Collects the QC evidence for a release and ends with a human approval. Ends with your approval. | nothing extra |
 
 ## Before you start
 
 - Windows with [uv](https://docs.astral.sh/uv/) and Spec Kit (`specify`) installed. If either is missing, the launcher tells you how; it installs nothing itself.
-- No extra tools for any QC workflow. Your project needs the documents the workflows read (templates are in `docs/qc/` in the Sheen repo).
+- No extra tools for most QC workflows. `regression-run` builds and tests your projects, so it needs the build tools for your stack (dotnet, java with maven or gradle, node with npm). Your project also needs the documents the workflows read (templates are in `docs/qc/` in the Sheen repo).
 
 Tools are installed **only when a workflow you pick needs them**, and only after you confirm.
 

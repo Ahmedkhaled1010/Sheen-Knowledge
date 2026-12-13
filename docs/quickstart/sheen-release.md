@@ -8,8 +8,8 @@
 |---|---|---|
 | `release-init` | Creates the release record for a version, listing the stages the release needs. | git |
 | `release-stage-define` | Checks that every story tagged for the release has a title and acceptance criteria, with no duplicates. Read-only. | git and an Azure DevOps token (read) |
-| `release-stage-build` | Runs the pull request gate and records the result against the current commit. | git |
-| `release-stage-verify` | Runs the regression run and the acceptance check for the release. | git |
+| `release-stage-build` | Runs the pull request gate and records the result against the current commit. | git and the build tools for your project's stack (dotnet, java with maven or gradle, node with npm) |
+| `release-stage-verify` | Runs the regression run and the acceptance check for the release. | git and the build tools for your project's stack (dotnet, java with maven or gradle, node with npm) |
 | `release-stage-secure` | Scans the project for exposed secrets and records the result against the current commit. | git |
 | `release-stage-package` | Writes the release notes for the version, outside your project. Read-only against Azure DevOps. | git and an Azure DevOps token (read) |
 | `release-approve` | Checks the release record, then asks a person to approve the release. Ends with your approval. | git |
