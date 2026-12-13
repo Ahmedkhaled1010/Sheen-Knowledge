@@ -1,0 +1,8 @@
+{
+  "TC-3": {
+    "result": "pass",
+    "by": "Demo tester",
+    "date": "2026-12-12",
+    "evidence": "docs/qc/manual-results.json"
+  }
+}

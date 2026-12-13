@@ -336,11 +336,37 @@ function runScreen(key) {
     if (!r.finished) { S.timer = setTimeout(poll, 800); return; }
     cancel.remove();
     title.textContent = { completed: "Completed", failed: "Failed", aborted: "Stopped at an approval", cancelled: "Cancelled", error: "Could not run" }[r.status] || r.status;
-    foot.replaceChildren(h("div", { class: "notice " + (r.status === "completed" ? "ok" : "bad") }, r.status === "completed" ? "The workflow finished. Its results are in your project folder." : (r.error || "The run did not complete.")),
+    foot.replaceChildren(h("div", { class: "notice " + (r.status === "completed" ? "ok" : "bad") }, r.status === "completed" ? "The workflow finished. Each step's findings are saved in the run details (see the run id below)." : (r.error || "The run did not complete.")),
       r.run_id ? h("p", { class: "sub" }, "Run id: " + r.run_id + " (details in .specify/workflows/runs)") : null,
-      h("div", { class: "row" }, h("button", { onclick: () => workflow(S.wf) }, "Back to this workflow"), h("button", { class: "primary", onclick: catalog }, "Choose another workflow")));
+      h("div", { class: "row" }, h("button", { onclick: () => workflow(S.wf) }, "Back to this workflow"), h("button", { class: "primary", onclick: catalog }, "Choose another workflow")),
+      ["completed", "failed", "aborted"].includes(r.status) ? feedbackCard(key) : null);
   };
   poll();
+}
+
+// Optional and skippable: shown under the result once a run has finished. Nothing is sent until the person presses Send.
+function feedbackCard(key) {
+  const picked = {};
+  const note = h("textarea", { maxlength: "300", placeholder: "What went wrong? (optional, max 300 characters)" });
+  const noteBox = h("div", { class: "hide" }, h("div", { class: "help" }, "Please do not type passwords, tokens or personal data."), note);
+  const send = h("button", { class: "primary", disabled: true }, "Send feedback");
+  const card = h("div", { class: "card feedback" });
+  const choice = (name, options) => h("div", { class: "choices" }, options.map(([value, label]) => h("label", {}, h("input", { type: "radio", name, value, onchange: () => {
+    picked[name] = value; noteBox.className = picked.problem === "yes" ? "" : "hide"; send.disabled = !(picked.helped && picked.problem);
+  } }), " " + label)));
+  send.addEventListener("click", async () => {
+    send.disabled = true;
+    try {
+      const r = await api("/api/feedback", { id: key, helped: picked.helped, problem: picked.problem, note: picked.problem === "yes" ? note.value : "" });
+      card.replaceChildren(h("p", {}, "Thank you. Saved on this computer only, in " + r.file + "." + (r.note_changed ? " Something that looked like private data was removed from your note." : "")));
+    } catch (e) { card.append(h("div", { class: "notice bad" }, e.message)); send.disabled = false; }
+  });
+  card.append(h("h3", {}, "How did it go? (optional)"),
+    h("div", { class: "field" }, h("label", {}, "Did this workflow help you?"), choice("helped", [["yes", "Yes"], ["partial", "Partially"], ["no", "No"]])),
+    h("div", { class: "field" }, h("label", {}, "Did you encounter any problems?"), choice("problem", [["no", "No"], ["yes", "Yes"]]), noteBox),
+    h("div", { class: "row" }, send, h("button", { onclick: () => card.remove() }, "Skip")),
+    h("div", { class: "help" }, "Stays on this computer. No inputs, files or secrets are included."));
+  return card;
 }
 
 function showGate(key, g, box) {

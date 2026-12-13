@@ -24,6 +24,8 @@ class FakeEnv(Env):
         self.files = files or set()
         self.environ = environ or {}
         self.http = http or set()
+        self.http_codes: dict[str, int] = {}
+        self.status_calls: list[str] = []
         self.calls: list[list[str]] = []
         self.extra_paths: dict[str, list[str]] = {}
 
@@ -55,6 +57,10 @@ class FakeEnv(Env):
 
     def http_ok(self, url: str, timeout: float = 2.0) -> bool:
         return url in self.http
+
+    def http_status(self, url: str, timeout: float = 2.0):
+        self.status_calls.append(url)
+        return self.http_codes.get(url)
 
 
 def cmd(path: str, **table):

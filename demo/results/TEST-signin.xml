@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample result file that stands in for your CI test results.
+     Test names carry the plan's case id (TC-n, used by "Test execution status") and the acceptance
+     criterion (AC-n, used by "Acceptance verification"). Write the ids with a hyphen: AC-1, not AC_1. -->
+<testsuite name="signin" tests="3" failures="0" errors="0" skipped="0">
+  <testcase classname="signin" name="AC-1_TC-1_sign_in_with_valid_credentials" time="1.2"/>
+  <testcase classname="signin" name="AC-2_TC-2_wrong_password_is_refused" time="0.8"/>
+  <testcase classname="signin" name="AC-3_TC-4_account_locked_after_three_failures" time="2.1"/>
+</testsuite>
